@@ -11,6 +11,7 @@ First version.
 
 **Models**
 - Ollama, Hugging Face Transformers, `llama-server` and, optionally, the paid Hugging Face cloud with a spending limit.
+- Big models can be compressed to 4 bits and divided between several NVIDIA GPUs (Transformers).
 - Downloading models only after showing their size and licence and getting consent.
 
 **Experiments**

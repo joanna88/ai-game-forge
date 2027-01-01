@@ -486,6 +486,7 @@ ai-game-forge/
 ├── kaggle/                     # notebook for Kaggle
 ├── scripts/                    # check of the documentation
 ├── Dockerfile, compose.yaml    # running in Docker
+├── .github/workflows/          # automatic checks on GitHub
 ├── .env.example
 └── Makefile
 ```

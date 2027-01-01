@@ -2,7 +2,7 @@
 
 Kaggle offers free notebooks with a GPU. There you can use a bigger model than a laptop can hold and then study the results on your own computer.
 
-> **Note:** the notebook was run on Kaggle from start to finish on 2027-01-01, with the program imported from GitHub, Qwen 3 1.7B attached from Kaggle and a T4 GPU. The full experiment took about 40 minutes ([result](agents/README.md#the-reflective-variant)). Kaggle changes its environment from time to time, so start with the trial.
+> **Note:** the notebook was run on Kaggle from start to finish on 2027-01-01, with the program imported from GitHub, Qwen 3 1.7B attached from Kaggle and a T4 GPU. The experiment in Tic Tac Toe took about 40 minutes ([result](agents/README.md#the-reflective-variant)). Kaggle changes its environment from time to time, so start with the trial.
 
 ## Steps
 
@@ -36,8 +36,8 @@ After the import the experiment also appears in the web page with its verdict, c
 - **A model is downloaded only when you allow it.** Step 3 prints the size and licence. To agree, set `AGREE_TO_DOWNLOAD = True`.
 - **Limits.** Kaggle limits the length of a session and the GPU hours per week. The notebook stops the experiment after `MAX_HOURS` and saves the finished games. An interrupted experiment has no verdict and cannot be continued.
 - **The trial has no value as a result.** Five test games are far too few for a verdict; use at least 100.
-- The code of technical steps is folded. It can be opened with the arrow next to a cell.
-- Only one of the two GPUs is used, because the application asks one question at a time.
+- A model that fits on one GPU uses only that one, because the application asks one question at a time. A bigger one is divided between both.
+- Big models, from about 14B to 31B, need `FOUR_BIT = True` in the settings. They are compressed while loading and are slow, so plan fewer games. **This option has not been tried with a real big model yet.**
 - The same model may play differently than in Ollama: the version there is compressed (quantized), the one on Kaggle usually is not.
 - PyTorch comes from Kaggle and has to be version 2.11 or newer. The installation cell prints the version and whether the GPU is visible.
 - The import checks the file: every game is replayed and has to give the recorded result.

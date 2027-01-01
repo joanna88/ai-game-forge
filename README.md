@@ -1,5 +1,7 @@
 # AI Game Forge
 
+[![CI](https://github.com/joanna88/ai-game-forge/actions/workflows/ci.yml/badge.svg)](https://github.com/joanna88/ai-game-forge/actions/workflows/ci.yml)
+
 ![AI Game Forge: robots play Tic Tac Toe, Snake and Asteroid Run on arcade machines in a workshop](docs/images/cover.jpeg)
 
 Language models (LLMs) and simpler agents play games on your own computer, and you find out **whether they really get better**.

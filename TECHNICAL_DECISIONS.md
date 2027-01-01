@@ -193,6 +193,9 @@ PyTorch must match the GPU driver, which only Kaggle knows. The notebook therefo
 ### TD-49: The program travels to Kaggle as a dataset
 The notebook needs the code of this project. The dataset can be imported from the GitHub repository. Alternatively, `make kaggle-package` packs only the program, without results and settings. It also works for a private copy with your own changes.
 
+### TD-53: Big models in 4 bits, divided between GPUs
+A 31B model needs about 62 GB with 16-bit weights, while Kaggle offers two GPUs with 16 GB each. With `AIGAMEFORGE_TRANSFORMERS_4BIT` the weights are compressed by bitsandbytes while loading, and accelerate divides the model between the GPUs. Both libraries work only with NVIDIA cards here, so only the notebook installs them. A model is never moved partly to ordinary memory: this would be too slow to play, so an error is reported instead. **Limitation:** compression may lower the quality of answers.
+
 ### TD-50: Samples are ordinary exported experiments
 The files in `examples/` are real results that go through the same import as any other file, with every game replayed. A ready database would be faster to add, but could not be checked and would mix with the user's own results. **Cost:** a change of game rules requires making the samples again; a test reports it.
 

@@ -95,5 +95,5 @@ def build_model_services(settings: Settings) -> ModelServices:
         ),
     ]
     if not settings.in_container:  # the image does not contain PyTorch
-        providers.insert(1, TransformersProvider(store))
+        providers.insert(1, TransformersProvider(store, four_bit=settings.transformers_4bit))
     return ModelServices(ModelHub(providers), store, DownloadManager(store, token))

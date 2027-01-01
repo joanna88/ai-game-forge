@@ -5,6 +5,7 @@ Skipped unless the optional libraries are installed (`make install-transformers`
 
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -82,3 +83,28 @@ def test_missing_libraries_are_explained(tmp_path: Path, monkeypatch: pytest.Mon
     assert "install-transformers" in provider.status().message
     with pytest.raises(LLMUnavailableError, match="Not installed"):
         provider.generate(question(), CancelToken())
+
+
+def test_big_models_are_compressed_or_divided(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    cuda = SimpleNamespace(is_available=lambda: True, device_count=lambda: 2)
+    monkeypatch.setitem(sys.modules, "torch", SimpleNamespace(cuda=cuda, bfloat16="bf16"))
+    monkeypatch.setitem(sys.modules, "transformers", SimpleNamespace(BitsAndBytesConfig=dict))
+    monkeypatch.setattr("aigameforge.llm.transformers_provider.find_spec", lambda _name: True)
+    store = ModelStore(tmp_path)
+    assert TransformersProvider(store)._placement() == {"device_map": "sequential"}
+    placement = TransformersProvider(store, four_bit=True)._placement()
+    assert placement["device_map"] == "auto"
+    assert placement["quantization_config"]["load_in_4bit"] is True
+    cuda.device_count = lambda: 1
+    assert TransformersProvider(store)._placement() == {}
+
+
+def test_four_bits_need_a_gpu(store: ModelStore) -> None:
+    import torch
+
+    if torch.cuda.is_available():
+        pytest.skip("There is a GPU.")
+    with pytest.raises(LLMUnavailableError, match="NVIDIA"):
+        TransformersProvider(store, four_bit=True).generate(question(), CancelToken())

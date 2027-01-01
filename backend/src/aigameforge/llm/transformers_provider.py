@@ -5,6 +5,7 @@ when a model is actually used.
 """
 
 import gc
+import logging
 import time
 from importlib.util import find_spec
 from typing import Any
@@ -22,6 +23,8 @@ from aigameforge.llm.base import (
 )
 from aigameforge.llm.store import ModelStore
 
+_logger = logging.getLogger(__name__)
+
 
 class TransformersProvider(LLMProvider):
     """Run safetensors models from the models directory, one at a time.
@@ -32,13 +35,15 @@ class TransformersProvider(LLMProvider):
     id = "transformers"
     name = "Transformers"
 
-    def __init__(self, store: ModelStore) -> None:
+    def __init__(self, store: ModelStore, *, four_bit: bool = False) -> None:
         """Take the directory with models.
 
         Args:
             store: Directory with models.
+            four_bit: Whether to compress models to 4 bits while loading them.
         """
         self._store = store
+        self._four_bit = four_bit
         self._loaded: tuple[str, Any, Any] | None = None
 
     def status(self) -> ProviderStatus:
@@ -178,17 +183,14 @@ class TransformersProvider(LLMProvider):
         from safetensors import SafetensorError
         from transformers import AutoModelForCausalLM, AutoTokenizer
 
-        device = "cpu"
-        if torch.backends.mps.is_available():
-            device = "mps"
-        elif torch.cuda.is_available():
-            device = "cuda"
+        if self._four_bit and not torch.cuda.is_available():
+            raise LLMUnavailableError("Loading a model in 4 bits needs an NVIDIA GPU.")
         safe = {"local_files_only": True, "trust_remote_code": False}
         try:
             tokenizer = AutoTokenizer.from_pretrained(path, **safe)
             model = AutoModelForCausalLM.from_pretrained(
-                path, dtype="auto", use_safetensors=True, **safe
-            ).to(device)
+                path, dtype="auto", use_safetensors=True, **self._placement(), **safe
+            )
         except (
             OSError,
             ValueError,
@@ -197,7 +199,38 @@ class TransformersProvider(LLMProvider):
             ImportError,
             SafetensorError,
         ) as error:
+            _logger.warning("Could not load %s: %s", model_id, error)
             raise LLMUnavailableError("Transformers could not load this model.") from error
+        if {"cpu", "disk"} & {str(part) for part in getattr(model, "hf_device_map", {}).values()}:
+            raise LLMUnavailableError("The model does not fit in the memory of the GPU.")
+        if torch.backends.mps.is_available():
+            model = model.to("mps")
+        elif torch.cuda.is_available() and not hasattr(model, "hf_device_map"):
+            model = model.to("cuda")
         model.eval()
         self._loaded = (model_id, model, tokenizer)
         return model, tokenizer
+
+    def _placement(self) -> dict[str, Any]:
+        """Choose where the parts of a model go and whether they are compressed.
+
+        A model that is too big for one GPU is divided between all of them. This needs the
+        `accelerate` library, and 4 bits also need `bitsandbytes`.
+
+        Returns:
+            Arguments for loading the model; empty when it goes to one device as it is.
+        """
+        import torch
+
+        if self._four_bit:
+            from transformers import BitsAndBytesConfig
+
+            compression = BitsAndBytesConfig(
+                load_in_4bit=True,
+                bnb_4bit_quant_type="nf4",
+                bnb_4bit_compute_dtype=torch.bfloat16,
+            )
+            return {"device_map": "auto", "quantization_config": compression}
+        if torch.cuda.device_count() > 1 and find_spec("accelerate"):
+            return {"device_map": "sequential"}  # the next GPU is used when the first is full
+        return {}

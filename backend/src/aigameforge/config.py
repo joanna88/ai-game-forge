@@ -24,6 +24,7 @@ class Settings(BaseSettings):
         log_level: Lowest level of entries recorded in the logs.
         max_request_bytes: Largest accepted size of a request.
         models_dir: Directory with downloaded models. By default `models` in `data_dir`.
+        transformers_4bit: Whether the Transformers provider compresses models to 4 bits.
         ollama_url: Address of Ollama.
         llama_server_url: Address of `llama-server`, if the user runs it.
         hf_token: Hugging Face access token.
@@ -44,6 +45,7 @@ class Settings(BaseSettings):
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     max_request_bytes: int = Field(default=1_048_576, ge=1024, le=104_857_600)
     models_dir: Path | None = None
+    transformers_4bit: bool = False
     ollama_url: str = "http://127.0.0.1:11434"
     llama_server_url: str | None = None
     hf_token: SecretStr | None = None

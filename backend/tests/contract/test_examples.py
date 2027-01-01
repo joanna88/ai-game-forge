@@ -2,6 +2,7 @@
 
 import ast
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -63,7 +64,7 @@ def test_notebook_is_valid_and_asks_before_a_download(
 def test_notebook_starts_a_valid_experiment(
     notebook: list[str], kind: str, quick: bool, tmp_path: Path
 ) -> None:
-    source = notebook[0].replace("QUICK_TRIAL = True", f"QUICK_TRIAL = {quick}")
+    source = re.sub(r"QUICK_TRIAL = \w+", f"QUICK_TRIAL = {quick}", notebook[0])
     values: dict[str, Any] = {"json": json, "name": "model", "WORK": tmp_path, "show": print}
     exec(source, values)  # noqa: S102 - the notebook is a part of the project
     if kind == "series":  # as its comments tell the reader to do
