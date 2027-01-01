@@ -6,22 +6,20 @@ Kaggle offers free notebooks with a GPU. There you can use a bigger model than a
 
 ## Steps
 
-1. On [kaggle.com](https://www.kaggle.com) create a dataset from the link `https://github.com/joanna88/ai-game-forge`. The list of files should contain `backend/pyproject.toml`.
-2. To use your own changed copy instead, pack it in the project directory and create a **private** dataset from the file:
+1. On [kaggle.com](https://www.kaggle.com) create a notebook and import `kaggle/ai-game-forge.ipynb` (*File → Import Notebook*), from a file or from GitHub.
+2. The notebook downloads the newest program from GitHub by itself. To use your own changed copy instead, pack it in the project directory, create a **private** dataset from the file, attach it and set `PROGRAM = "dataset"`:
 
    ```bash
    make kaggle-package      # creates data/ai-game-forge-kaggle.zip
    ```
 
    The file contains only the program: no results, settings or tokens.
-3. Create a notebook and import `kaggle/ai-game-forge.ipynb` (*File → Import Notebook*).
-4. In the panel on the right:
-   - *Add Input*: your dataset,
+3. In the panel on the right:
    - *Add Input*: a model in the Transformers format, **or** later agree to a download from Hugging Face,
    - accelerator **GPU T4 x2**, not P100, which current PyTorch does not support,
    - *Internet on*. Kaggle may ask you to confirm your phone number.
-5. Run all cells. The first run is a short trial of a few games, because `QUICK_TRIAL` is on. When it works, set `QUICK_TRIAL = False` in the first code cell and run the notebook again for a real answer.
-6. Download `results-….json` from *Output* and import it:
+4. With a new model, start with a short trial of a few games: set `QUICK_TRIAL = True` in the first code cell and run all cells. When it works, set `QUICK_TRIAL = False` and run the notebook again for a real answer.
+5. Download `results-….json` from *Output* and import it:
 
    ```bash
    uv run --project backend aigameforge import results-IDENTIFIER.json

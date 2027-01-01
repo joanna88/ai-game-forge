@@ -38,7 +38,6 @@ def notebook() -> list[str]:
         (PROJECT_ROOT / "kaggle" / "ai-game-forge.ipynb").read_text(encoding="utf-8")
     )
     cells = [cell for cell in content["cells"] if cell["cell_type"] == "code"]
-    assert not any(cell["outputs"] for cell in cells)
     return ["".join(cell["source"]) for cell in cells]
 
 

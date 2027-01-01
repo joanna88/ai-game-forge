@@ -186,10 +186,11 @@ class TransformersProvider(LLMProvider):
         if self._four_bit and not torch.cuda.is_available():
             raise LLMUnavailableError("Loading a model in 4 bits needs an NVIDIA GPU.")
         safe = {"local_files_only": True, "trust_remote_code": False}
+        placement = self._placement()
         try:
             tokenizer = AutoTokenizer.from_pretrained(path, **safe)
             model = AutoModelForCausalLM.from_pretrained(
-                path, dtype="auto", use_safetensors=True, **self._placement(), **safe
+                path, dtype="auto", use_safetensors=True, **placement, **safe
             )
         except (
             OSError,
@@ -205,7 +206,7 @@ class TransformersProvider(LLMProvider):
             raise LLMUnavailableError("The model does not fit in the memory of the GPU.")
         if torch.backends.mps.is_available():
             model = model.to("mps")
-        elif torch.cuda.is_available() and not hasattr(model, "hf_device_map"):
+        elif torch.cuda.is_available() and not placement:
             model = model.to("cuda")
         model.eval()
         self._loaded = (model_id, model, tokenizer)
