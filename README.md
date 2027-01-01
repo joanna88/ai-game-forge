@@ -144,7 +144,7 @@ Settings are optional. To change them, copy `.env.example` to `.env`.
 - The application is for one person on one computer.
 - Developed on a Mac with 8 GB of memory. The automated tests also pass on Linux. Windows was not tried.
 - The page was reviewed only in Chromium, not in Safari or Firefox.
-- The paid Hugging Face cloud, `llama-server`, a real model download and Kaggle were tried only with substitutes. They need an account, consent or an extra program.
+- The paid Hugging Face cloud, `llama-server` and a real model download were tried only with substitutes. They need an account, consent or an extra program.
 
 ## How it was made
 

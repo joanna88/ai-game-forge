@@ -2,18 +2,18 @@
 
 Kaggle offers free notebooks with a GPU. There you can use a bigger model than a laptop can hold and then study the results on your own computer.
 
-> **Note:** the notebook was tested in a container that imitates Kaggle, with a tiny model and without a GPU. It has **not** been run on Kaggle itself yet, so start with a few games.
+> **Note:** the short trial of this notebook was run on Kaggle from start to finish in January 2027, with the program imported from GitHub and a model attached from Kaggle. Kaggle changes its environment from time to time, so start with the trial.
 
 ## Steps
 
-1. Pack the program. In the project directory:
+1. On [kaggle.com](https://www.kaggle.com) create a dataset from the link `https://github.com/joanna88/ai-game-forge`. The list of files should contain `backend/pyproject.toml`.
+2. To use your own changed copy instead, pack it in the project directory and create a **private** dataset from the file:
 
    ```bash
    make kaggle-package      # creates data/ai-game-forge-kaggle.zip
    ```
 
    The file contains only the program: no results, settings or tokens.
-2. On [kaggle.com](https://www.kaggle.com) create a **private** dataset from that file.
 3. Create a notebook and import `kaggle/ai-game-forge.ipynb` (*File → Import Notebook*).
 4. In the panel on the right:
    - *Add Input*: your dataset,

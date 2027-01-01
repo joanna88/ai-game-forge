@@ -190,8 +190,8 @@ An export is written while it is read from the database, so it needs little memo
 ### TD-48: PyTorch from Kaggle, the rest from the lock file
 PyTorch must match the GPU driver, which only Kaggle knows. The notebook therefore keeps Kaggle's PyTorch and installs the other libraries in the versions locked in this project. **Limitation:** the version of PyTorch may differ from the tested one. The notebook prints it.
 
-### TD-49: The program travels to Kaggle as a private dataset
-The notebook needs the code of this project. `make kaggle-package` packs only the program, without results and settings. It also works for a private copy with your own changes.
+### TD-49: The program travels to Kaggle as a dataset
+The notebook needs the code of this project. The dataset can be imported from the GitHub repository. Alternatively, `make kaggle-package` packs only the program, without results and settings. It also works for a private copy with your own changes.
 
 ### TD-50: Samples are ordinary exported experiments
 The files in `examples/` are real results that go through the same import as any other file, with every game replayed. A ready database would be faster to add, but could not be checked and would mix with the user's own results. **Cost:** a change of game rules requires making the samples again; a test reports it.
