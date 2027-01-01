@@ -1,0 +1,78 @@
+@import "tailwindcss";
+
+@theme {
+  --color-canvas: #0b0e14;
+  --color-panel: #131823;
+  --color-raised: #1a2130;
+  --color-line: #252d3d;
+  --color-ink: #e6eaf2;
+  --color-muted: #98a3b8;
+  --color-accent: #5eead4;
+  --color-danger: #fca5a5;
+  --color-warn: #fcd34d;
+  /* Colours of data. Checked for colour blindness on the panel colour. */
+  --color-series-1: #338ced;
+  --color-series-2: #e76624;
+  --color-series-3: #00a888;
+  --color-series-4: #d28e05;
+}
+
+@layer base {
+  body {
+    min-height: 100vh;
+    color: var(--color-ink);
+    background: radial-gradient(60rem 30rem at 80% -10rem, #16263a, transparent) var(--color-canvas);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled),
+  summary,
+  select {
+    cursor: pointer;
+  }
+
+  h1 {
+    @apply text-2xl font-semibold tracking-tight;
+  }
+
+  h2 {
+    @apply text-base font-semibold;
+  }
+}
+
+@layer components {
+  .control {
+    @apply w-full rounded-md border border-line bg-canvas px-3 py-2 text-sm text-ink disabled:opacity-50;
+  }
+
+  .link {
+    @apply text-accent underline-offset-4 hover:underline;
+  }
+
+  .table {
+    @apply w-full text-left text-sm;
+  }
+
+  .table th {
+    @apply px-3 py-2 font-normal whitespace-nowrap text-muted;
+  }
+
+  .table td {
+    @apply border-t border-line px-3 py-2 align-top;
+  }
+
+  .table .number {
+    @apply text-right whitespace-nowrap tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
