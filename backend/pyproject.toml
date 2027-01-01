@@ -1,0 +1,74 @@
+[project]
+name = "aigameforge"
+version = "0.1.0"
+description = "AI Game Forge: agents play games and you check whether they improve"
+requires-python = ">=3.12"
+license = "MIT"
+dependencies = [
+    "alembic>=1.20,<2",
+    "fastapi>=0.170,<0.171",
+    "httpx2>=2.18,<3",
+    "pydantic>=2.14,<3",
+    "pydantic-settings>=2.16,<3",
+    "sqlalchemy>=2.1,<2.2",
+    "uvicorn>=0.58,<0.59",
+    "websockets>=17.4,<18",
+]
+
+[project.optional-dependencies]
+transformers = ["torch>=2.11,<3", "transformers>=5.27,<6"]
+
+[project.scripts]
+aigameforge = "aigameforge.main:main"
+
+[dependency-groups]
+dev = [
+    "mypy>=2.5,<3",
+    "pytest>=9.2,<10",
+    "pytest-cov>=7.1,<8",
+    "ruff>=0.17,<0.18",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/aigameforge"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+preview = true
+explicit-preview-rules = true  # only the preview rules named below
+# DOC: missing Returns, Yields and Raises sections
+select = ["E", "F", "I", "UP", "B", "D", "S", "SIM", "RUF", "DOC201", "DOC402", "DOC501"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D103", "D104", "DOC", "S101", "S105", "S106", "S311"]
+"src/aigameforge/{games,agents,learning}/**" = ["S311"]  # game randomness is not used for security
+"benchmarks/**" = ["S311"]
+
+[tool.mypy]
+strict = true
+files = ["src", "tests", "benchmarks"]
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["safetensors.*", "torch.*", "transformers.*"]
+ignore_missing_imports = true
+follow_imports = "skip"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers -m 'not local_model' --cov=aigameforge --cov-report=term-missing --cov-fail-under=85"
+filterwarnings = ["error"]
+markers = ["local_model: needs a running Ollama with a model; run with `make test-model`"]
+
+[tool.coverage.run]
+branch = true
