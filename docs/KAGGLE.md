@@ -2,7 +2,7 @@
 
 Kaggle offers free notebooks with a GPU. There you can use a bigger model than a laptop can hold and then study the results on your own computer.
 
-> **Note:** the short trial of this notebook was run on Kaggle from start to finish in January 2027, with the program imported from GitHub and a model attached from Kaggle. Kaggle changes its environment from time to time, so start with the trial.
+> **Note:** the notebook was run on Kaggle from start to finish on 2027-01-01, with the program imported from GitHub, Qwen 3 1.7B attached from Kaggle and a T4 GPU. The full experiment took about 40 minutes ([result](agents/README.md#the-reflective-variant)). Kaggle changes its environment from time to time, so start with the trial.
 
 ## Steps
 

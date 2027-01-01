@@ -52,7 +52,7 @@ The interface is also viewed in a real browser (Chromium) at desktop and phone s
 
 Before a release, a copy without libraries and results is installed and started with the commands from the README. This is repeated in a clean Linux container, where the automated tests run too. It is done by hand.
 
-The Kaggle notebook is run from start to finish in a container that imitates Kaggle's directories, with a tiny model and without a GPU. Its short trial was also run by hand on Kaggle itself.
+The Kaggle notebook is run from start to finish in a container that imitates Kaggle's directories, with a tiny model and without a GPU. The full experiment was also run by hand on Kaggle itself, with a real model and a GPU.
 
 ### Long runs
 

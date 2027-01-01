@@ -109,6 +109,18 @@ First experiments with Qwen3 1.7B, 3 rounds of 10 training games, measured on 20
 
 The lessons sound sensible, for example "If your opponent is about to win, block their winning line". The model can write such advice, but there is no sign that it can follow it. In half of the rounds it only repeated the lessons it already had. With so few games only a large improvement could have been noticed.
 
+A longer experiment on [Kaggle](../KAGGLE.md) with the uncompressed Qwen3 1.7B in Transformers: Tic Tac Toe, random opponent, at most 5 rounds of 10 training games, 40 validation games, seed 0. Measured on 2027-01-01.
+
+| Test games | Random player | Before | After | Difference (95% interval) | Verdict | Time |
+|---|---|---|---|---|---|---|
+| 100 | 0.45 | 0.55 | 0.58 | +0.04 (−0.09 to +0.17) | No evidence | 38 min |
+
+Two rounds brought accepted lessons; in the other three the model repeated the ones it had. Some lessons are wrong, for example "play in the same cell they just played to block it".
+
+The share of fallback moves fell from 22% to 3%. Before learning, a fifth of the moves was therefore random, so even a real difference could come from answers in the right format and not from better play. Ollama forces answers to have the expected format, while Transformers only asks for it, which is a likely reason for so many invalid answers.
+
+**The output of learning** is a strategy: a list of lessons. The improved agent is the same program with the same model and these lessons in its prompt. No new model is created.
+
 A small model may fail to draw useful lessons. No improvement is then a true result of the experiment, not a bug to hide.
 
 ## Reinforcement learning in the future
