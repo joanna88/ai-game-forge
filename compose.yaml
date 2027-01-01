@@ -1,0 +1,38 @@
+# Start with `make docker`. Ollama runs outside Docker, because containers on a Mac
+# cannot use the Apple GPU.
+name: aigameforge
+
+services:
+  app:
+    build: .
+    image: aigameforge:latest
+    init: true
+    # Reachable only from the local computer. Do not remove 127.0.0.1.
+    ports:
+      - "127.0.0.1:${AIGAMEFORGE_PORT:-8000}:${AIGAMEFORGE_PORT:-8000}"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # Paths and addresses inside the container, regardless of .env
+      AIGAMEFORGE_HOST: 127.0.0.1
+      AIGAMEFORGE_PORT: ${AIGAMEFORGE_PORT:-8000}
+      AIGAMEFORGE_DATA_DIR: /app/data
+      AIGAMEFORGE_MODELS_DIR: /app/data/models
+      AIGAMEFORGE_FRONTEND_DIR: /app/frontend/dist
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - data:/app/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 1g
+    pids_limit: 200
+
+volumes:
+  data:

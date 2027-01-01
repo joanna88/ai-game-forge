@@ -1,0 +1,14 @@
+# Only the listed files may enter the image. Secrets and local data stay outside.
+*
+!backend/pyproject.toml
+!backend/uv.lock
+!backend/src
+!frontend/package.json
+!frontend/package-lock.json
+!frontend/index.html
+!frontend/tsconfig.json
+!frontend/vite.config.ts
+!frontend/src
+**/__pycache__
+**/.DS_Store
+**/.env*
