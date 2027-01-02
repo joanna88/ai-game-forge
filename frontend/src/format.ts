@@ -10,10 +10,10 @@ export const GAME_NAMES: Record<GameId, string> = {
 
 const AGENT_NAMES: Record<string, string> = {
   random: "Random",
-  rule_based: "Rule-Based",
+  fixed_rules: "Fixed Rules",
   llm: "LLM",
-  learning_value: "Learning (value)",
-  learning_reflective: "Learning (reflective)",
+  score_table: "Score Table",
+  llm_notes: "LLM + Notes",
   human: "Human",
 };
 /** Name of an agent for people. */

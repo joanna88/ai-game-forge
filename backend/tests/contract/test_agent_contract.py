@@ -44,7 +44,7 @@ def play(
 
 
 def test_registered_agents() -> None:
-    assert AGENTS == ["random", "rule_based", "llm", "learning_value", "learning_reflective"]
+    assert AGENTS == ["random", "fixed_rules", "llm", "score_table", "llm_notes"]
 
 
 @pytest.mark.parametrize(
@@ -92,7 +92,7 @@ def average(agent_id: str, game_id: str, level: Difficulty, games: int = 60) -> 
 
 @pytest.mark.parametrize("game_id", GAMES)
 def test_rules_clearly_beat_random(game_id: str) -> None:
-    assert average("rule_based", game_id, "hard") > average("random", game_id, "hard") + 0.3
+    assert average("fixed_rules", game_id, "hard") > average("random", game_id, "hard") + 0.3
 
 
 def test_difficulty_changes_opponent_strength() -> None:
@@ -101,7 +101,7 @@ def test_difficulty_changes_opponent_strength() -> None:
     for level in ("easy", "medium", "hard"):
         total = 0.0
         for seed in range(100):
-            opponent = MistakeAgent(make("rule_based", game.spec.id), level)
+            opponent = MistakeAgent(make("fixed_rules", game.spec.id), level)
             episode = run_episode(game, [make("random", game.spec.id), opponent], seed)
             total += episode.result.outcomes[1]
         scores.append(total)

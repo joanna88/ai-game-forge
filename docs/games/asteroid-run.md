@@ -21,4 +21,4 @@
 - **Every course can be finished.** The generator hides a way through it.
 - **Hidden information:** only the rows on the board are visible, also to a viewer.
 
-**Rules of Rule-Based Agent:** it checks all plans for the visible rows, picks one that survives longest and saves shots. In 200 games of each level its average outcome was 1.00 (easy), 1.00 (medium) and 0.98 (hard). A random player got 0.29, 0.15 and 0.09.
+**Rules of the agent:** it checks all plans for the visible rows, picks one that survives longest and saves shots. In 200 games of each level its average outcome was 1.00 (easy), 1.00 (medium) and 0.98 (hard). A random player got 0.29, 0.15 and 0.09.

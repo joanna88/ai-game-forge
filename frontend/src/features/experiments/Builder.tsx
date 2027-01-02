@@ -97,7 +97,7 @@ function Form({ games, agents, initial }: FormProps) {
                 change({
                   kind,
                   player: {
-                    agent_id: kind === "learning" ? "learning_value" : "rule_based",
+                    agent_id: kind === "learning" ? "score_table" : "fixed_rules",
                     model: null,
                     strategy_id: null,
                   },
@@ -116,7 +116,7 @@ function Form({ games, agents, initial }: FormProps) {
               }
             />
             <Select
-              label={twoPlayers ? "Strength of the rule-based opponent" : "Board"}
+              label={twoPlayers ? "Strength of the Fixed Rules opponent" : "Board"}
               value={draft.difficulty}
               options={DIFFICULTIES.map((value) => ({ value, label: value }))}
               onChange={(difficulty) => change({ difficulty })}
@@ -133,8 +133,8 @@ function Form({ games, agents, initial }: FormProps) {
                 label="Opponent"
                 value={draft.opponent_id}
                 options={[
-                  { value: "random", label: "Random Agent" },
-                  { value: "rule_based", label: "Rule-Based Agent" },
+                  { value: "random", label: "Random" },
+                  { value: "fixed_rules", label: "Fixed Rules" },
                 ]}
                 onChange={(opponent_id) => change({ opponent_id })}
               />

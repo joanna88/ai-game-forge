@@ -46,8 +46,8 @@ def test_trend_covers_every_game_once(database: Database) -> None:
 
 def test_dashboard_adds_up(database: Database) -> None:
     weak = play(database, seed=1)
-    strong = play(database, agent_id="rule_based", games=50)
-    play(database, agent_id="rule_based", games=5)  # too few games to be the best
+    strong = play(database, agent_id="fixed_rules", games=50)
+    play(database, agent_id="fixed_rules", games=5)  # too few games to be the best
     learning = _learn(database)
     data = dashboard(database)
     assert (data.experiments, data.queued, data.active) == (4, 0, [])
@@ -72,7 +72,7 @@ def _learn(database: Database) -> str:
     config = {
         "kind": "learning",
         "game_id": "snake",
-        "agent_id": "learning_value",
+        "agent_id": "score_table",
         "rounds": 2,
         "games_per_round": 100,
         "validation_games": 20,

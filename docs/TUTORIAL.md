@@ -29,7 +29,7 @@ Three ideas are enough to understand the screens:
 
 | Word | Meaning |
 |---|---|
-| **Agent** | A player controlled by a program: random, rule-based, language model or learning |
+| **Agent** | A player controlled by a program: random moves, fixed rules, a language model or learning |
 | **Experiment** | Many games of one agent, played quickly and without drawing |
 | **Outcome** | The result of a game from 0 (worst) to 1 (best). In two-player games: loss 0, draw 0.5, win 1 |
 
@@ -50,7 +50,7 @@ Three ideas are enough to understand the screens:
 | **7** | Columns | One column is one experiment, the latest on the right, and the bright one is the best. The name of the agent is below; with more than five experiments it appears after pointing at the column |
 | **8** | Recent experiments | The last five, with their state or verdict |
 
-**How to read it.** In Snake the columns are either very low or almost full. The low ones are the random player and the language model; the high ones are the rule-based and the learning agent. They are separate columns and not a line, because they are different players and not the progress of one.
+**How to read it.** In Snake the columns are either very low or almost full. The low ones are the random player and the language model; the high ones are Fixed Rules and Score Table. They are separate columns and not a line, because they are different players and not the progress of one.
 
 "Best" means the best under the given conditions. A result against a random opponent on the *easy* level says nothing about a stronger opponent.
 
@@ -75,17 +75,17 @@ Under the list of games there are buttons for repeating the experiment, exportin
 
 ## Scenario 1: play against the computer
 
-**Question:** how good is the rule-based player?
+**Question:** how good is the Fixed Rules player?
 
 1. Open **Playground** and choose *Tic Tac Toe*.
-2. Set *Player 1* to **Human** and *Player 2* to **Rule-Based Agent**.
+2. Set *Player 1* to **Human** and *Player 2* to **Fixed Rules**.
 3. Press *Start the game* and click a free place on the board. A few first moves may already be there: they are drawn at random, so that games differ.
 
 **What to look at:** the list of moves under the board. Click a move of the computer to see why it was made, for example that it blocked your line.
 
 ![Playground with a game of Asteroid Run](images/playground.png)
 
-Then try *Asteroid Run*. Steer with ← and →, and shoot with ↑. You can also set the player to *Rule-Based Agent* and just watch.
+Then try *Asteroid Run*. Steer with ← and →, and shoot with ↑. You can also set the player to *Fixed Rules* and just watch.
 
 ## Scenario 2: check whether an agent learns
 
@@ -94,7 +94,7 @@ Then try *Asteroid Run*. Steer with ← and →, and shoot with ↑. You can als
 ![Form of a new experiment](images/builder.png)
 
 1. Open **Experiments → New experiment** and choose *Whether an agent learns*.
-2. Set the game to *Snake*, the agent to *Learning Agent (value)* and *Training per round* to **200**. Leave 3 rounds, 50 validation games and 100 test games.
+2. Set the game to *Snake*, the agent to *Score Table* and *Training per round* to **200**. Leave 3 rounds, 50 validation games and 100 test games.
 3. Open *More settings* and set the seed to **1**.
 4. Look at *Before you start*: 1,000 games should take a few seconds. Press *Start the experiment*.
 
@@ -111,7 +111,7 @@ Then try *Asteroid Run*. Steer with ← and →, and shoot with ↑. You can als
 
 **Question:** what is going on while hundreds of games are played?
 
-1. In **New experiment** choose *How well an agent plays*, the game *Snake*, the agent *Rule-Based Agent* and **300** games.
+1. In **New experiment** choose *How well an agent plays*, the game *Snake*, the agent *Fixed Rules* and **300** games.
 2. Under *Watching live* choose *Every N-th game* and set *N* to **100**.
 3. Start the experiment.
 
@@ -127,12 +127,12 @@ Open the **Dashboard** at the same time: *Playing now* shows the active agent.
 
 **Question:** is a small language model better at Tic Tac Toe than chance? The samples contain the answer.
 
-1. Open **Experiments** and tick *Tic Tac Toe: Random*, then *Tic Tac Toe: Qwen3 1.7B* and *Tic Tac Toe: Rule-Based*. The first one ticked is the reference for the others.
+1. Open **Experiments** and tick *Tic Tac Toe: Random*, then *Tic Tac Toe: Qwen3 1.7B* and *Tic Tac Toe: Fixed Rules*. The first one ticked is the reference for the others.
 2. Press *Compare 3*.
 
 ![Comparison of three players](images/comparison.png)
 
-**What you should see:** outcomes 0.47, 0.52 and 0.94. The intervals of the random player and of the language model overlap widely, so there is no clear difference between them. The rule-based player is clearly better.
+**What you should see:** outcomes 0.47, 0.52 and 0.94. The intervals of the random player and of the language model overlap widely, so there is no clear difference between them. The Fixed Rules player is clearly better.
 
 **What it means:** the model answered with an allowed move every time and gave sensible reasons, yet it played no better than chance. Good sentences are not good moves.
 
@@ -162,13 +162,13 @@ The reason is text written by the model. It does not show how the choice was rea
 
 1. In **Models & Agents** press *Choose* next to the model, then *Test*. It gets one simple position, and you see its answer and time.
 2. Press *Use as default*.
-3. In **New experiment** choose *How well an agent plays*, a game and the agent *LLM Agent*. Start with **5** games.
+3. In **New experiment** choose *How well an agent plays*, a game and the agent *LLM*. Start with **5** games.
 4. Look at the expected time. On a Mac with 8 GB of memory, the 30 sample games of Snake took about 4.5 minutes.
-5. When it works, repeat it with more games. Run the same settings with the *Random Agent* and compare both as in scenario 4.
+5. When it works, repeat it with more games. Run the same settings with the *Random* and compare both as in scenario 4.
 
 **What to look at:** besides the outcome, *rejected answers* and *random fallback moves* in the summary. When there are many of them, the model does not follow the format, and the result says little about how it plays.
 
-To check whether the model can learn from its own notes, choose *Whether an agent learns* and *Learning Agent (reflective)*. This takes much longer; for bigger models there is a [Kaggle notebook](KAGGLE.md).
+To check whether the model can learn from its own notes, choose *Whether an agent learns* and *LLM + Notes*. This takes much longer; for bigger models there is a [Kaggle notebook](KAGGLE.md).
 
 ## Where to find what
 

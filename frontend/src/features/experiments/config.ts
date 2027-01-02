@@ -36,7 +36,7 @@ export const NEW_DRAFT: Draft = {
   difficulty: "easy",
   seed: 0,
   detail: null,
-  player: { agent_id: "rule_based", model: null, strategy_id: null },
+  player: { agent_id: "fixed_rules", model: null, strategy_id: null },
   opponent_id: "random",
   games: 1000,
   rounds: 3,

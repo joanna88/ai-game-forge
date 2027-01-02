@@ -4,10 +4,10 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from aigameforge.agents.base import Agent
+from aigameforge.agents.fixed_rules import RULES, FixedRulesAgent
 from aigameforge.agents.learning_agent import LearningAgent, ReflectiveAgent, TrainableAgent
 from aigameforge.agents.llm_agent import LLMAgent
 from aigameforge.agents.random_agent import RandomAgent
-from aigameforge.agents.rule_based import RULES, RuleBasedAgent
 from aigameforge.core.errors import AppError
 from aigameforge.games.base import GameSpec
 from aigameforge.learning.reflective import ReflectiveStrategy
@@ -137,22 +137,22 @@ _AGENTS: dict[str, tuple[AgentSpec, _Factory]] = {
     spec.id: (spec, factory)
     for spec, factory in (
         (
-            AgentSpec("random", "Random Agent", "Picks any legal move at random. A baseline."),
+            AgentSpec("random", "Random", "Picks any legal move at random. A baseline."),
             lambda _game, _llm, _strategy: RandomAgent(),
         ),
         (
             AgentSpec(
-                "rule_based",
-                "Rule-Based Agent",
+                "fixed_rules",
+                "Fixed Rules",
                 "Follows fixed rules written for each game. A solid opponent.",
                 games=frozenset(RULES),
             ),
-            lambda game, _llm, _strategy: RuleBasedAgent(game.id),
+            lambda game, _llm, _strategy: FixedRulesAgent(game.id),
         ),
         (
             AgentSpec(
                 "llm",
-                "LLM Agent",
+                "LLM",
                 "Asks a language model for every move. Remembers nothing between games.",
                 needs_llm=True,
             ),
@@ -160,9 +160,9 @@ _AGENTS: dict[str, tuple[AgentSpec, _Factory]] = {
         ),
         (
             AgentSpec(
-                "learning_value",
-                "Learning Agent (value)",
-                "Remembers how good each move turned out to be in similar situations. "
+                "score_table",
+                "Score Table",
+                "Fills in a table: how good each move turned out to be in similar situations. "
                 "Needs no language model.",
                 learns=True,
             ),
@@ -170,10 +170,10 @@ _AGENTS: dict[str, tuple[AgentSpec, _Factory]] = {
         ),
         (
             AgentSpec(
-                "learning_reflective",
-                "Learning Agent (reflective)",
-                "Asks a language model for moves and for short lessons after training games. "
-                "The model itself does not change.",
+                "llm_notes",
+                "LLM + Notes",
+                "Asks a language model for moves and, after training games, for short notes "
+                "(lessons). The model itself does not change.",
                 needs_llm=True,
                 learns=True,
             ),

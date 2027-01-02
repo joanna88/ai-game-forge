@@ -1,4 +1,4 @@
-"""Learning Agent and value strategy tests."""
+"""Score Table tests."""
 
 from random import Random
 

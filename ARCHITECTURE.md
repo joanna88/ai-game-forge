@@ -495,8 +495,8 @@ ai-game-forge/
 
 | What | Steps |
 |---|---|
-| Game | A `GameEnvironment` class, a registry entry, a board component, optionally rules for Rule-Based Agent |
+| Game | A `GameEnvironment` class, a registry entry, a board component, optionally rules for Fixed Rules |
 | Agent | An `Agent` class and a registry entry |
 | Provider | An `LLMProvider` class and an entry in `composition.py` |
 
-Random, LLM and Learning Agent play a new game without code changes. Rule-Based Agent needs rules for the specific game; without them it is not available there.
+Random, LLM, LLM + Notes and Score Table play a new game without code changes. Fixed Rules needs rules for the specific game; without them it is not available there.

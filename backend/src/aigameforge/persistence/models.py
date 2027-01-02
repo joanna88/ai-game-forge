@@ -121,7 +121,7 @@ class EpisodeRow(Base):
         completion_tokens: Tokens in answers, or `None` when unknown.
         duration_ms: Time of the game in milliseconds, without waiting for a viewer.
         reward: Sum of the rewards of the tested agent.
-        decision_ms: Average time of one decision, in milliseconds.
+        decision_ms: Total time of the decisions in the game, in milliseconds.
         decisions: Stored details of decisions.
     """
 

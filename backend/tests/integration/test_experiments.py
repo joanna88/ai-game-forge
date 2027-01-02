@@ -12,7 +12,7 @@ from sqlalchemy import text
 
 from aigameforge.core.errors import AppError
 from aigameforge.experiments.compare import compare_experiments
-from aigameforge.experiments.config import AnyConfig, ModelChoice, load_config
+from aigameforge.experiments.config import AnyConfig, MatchConfig, ModelChoice, load_config
 from aigameforge.experiments.control import RunControl
 from aigameforge.experiments.estimate import estimate
 from aigameforge.experiments.execution import check_config, execute
@@ -83,7 +83,7 @@ def test_live_and_fast_modes_give_identical_games(database: Database, game_id: s
     stored = []
     for live in ({}, {"every": 1, "delay_ms": 0}):
         identifier, events = run(
-            series(game_id=game_id, agent_id="rule_based", games=6, live=live), store
+            series(game_id=game_id, agent_id="fixed_rules", games=6, live=live), store
         )
         stored.append(
             [
@@ -157,7 +157,7 @@ def test_faulty_decisions_are_always_kept_in_a_sample(database: Database) -> Non
 def test_comparison_needs_the_same_boards(database: Database) -> None:
     store = ExperimentStore(database)
     base, _ = run(series(games=100), store)
-    better, _ = run(series(games=60, agent_id="rule_based"), store)
+    better, _ = run(series(games=60, agent_id="fixed_rules"), store)
     first, second = compare_experiments(store, [base, better])
     assert (first.against_first, first.problem) == (None, "")
     assert second.against_first is not None
@@ -167,7 +167,7 @@ def test_comparison_needs_the_same_boards(database: Database) -> None:
         ({"game_id": "connect_four"}, "Different games."),
         ({"difficulty": "hard"}, "Different difficulty levels."),
         ({"seed": 1}, "Different seeds, so the boards were not the same."),
-        ({"opponent_id": "rule_based"}, "Different opponents."),
+        ({"opponent_id": "fixed_rules"}, "Different opponents."),
     ):
         other, _ = run(series(games=5, **change), store)
         item = compare_experiments(store, [base, other])[1]
@@ -183,7 +183,7 @@ def test_learned_strategy_can_be_tested_and_compared(database: Database) -> None
         {
             "kind": "learning",
             "game_id": "snake",
-            "agent_id": "learning_value",
+            "agent_id": "score_table",
             "rounds": 1,
             "games_per_round": 150,
             "validation_games": 5,
@@ -192,9 +192,7 @@ def test_learned_strategy_can_be_tested_and_compared(database: Database) -> None
     )
     learned, _ = run(learning, store)
     final = store.strategies(learned)[-1]
-    replayed, _ = run(
-        series(game_id="snake", agent_id="learning_value", strategy_id=final.id), store
-    )
+    replayed, _ = run(series(game_id="snake", agent_id="score_table", strategy_id=final.id), store)
     item = compare_experiments(store, [learned, replayed])[1]
     assert item.against_first is not None
     assert item.against_first.difference == 0  # the same strategy on the same boards
@@ -285,7 +283,7 @@ def test_learning_experiment_survives_the_journey(database: Database, tmp_path: 
     config = {
         "kind": "learning",
         "game_id": "tic_tac_toe",
-        "agent_id": "learning_value",
+        "agent_id": "score_table",
         "rounds": 2,
         "games_per_round": 5,
         "validation_games": 2,
@@ -304,6 +302,26 @@ def test_learning_experiment_survives_the_journey(database: Database, tmp_path: 
     assert [v.strategy for v in versions] == [v.strategy for v in store.strategies(identifier)]
     assert [v.id for v in versions[1:]] == [v.id for v in store.strategies(identifier)[1:]]
     other.close()
+
+
+def test_file_with_old_agent_names_can_be_imported(database: Database, tmp_path: Path) -> None:
+    identifier, _ = run(
+        series(agent_id="fixed_rules", opponent_id="fixed_rules", games=2),
+        ExperimentStore(database),
+    )
+    content = "".join(export_json(database, identifier))
+    assert "fixed_rules" in content
+    file = tmp_path / "old.json"
+    file.write_text(content.replace("fixed_rules", "rule_based"))
+    other = Database(tmp_path / "other.db")
+    other.migrate()
+    import_file(other, file)
+    store = ExperimentStore(other)
+    config = store.experiment(identifier).config
+    assert store.typical_game("tic_tac_toe", "easy", "fixed_rules", None) is not None
+    other.close()
+    assert not isinstance(config, MatchConfig)
+    assert (config.agent_id, config.opponent_id) == ("fixed_rules", "fixed_rules")
 
 
 def _set(path: str, value: object) -> Any:
@@ -392,7 +410,7 @@ def test_forged_players_are_refused(database: Database, tmp_path: Path, players:
 )
 def test_forged_verdicts_are_refused(database: Database, tmp_path: Path, change: Any) -> None:
     store = ExperimentStore(database)
-    config = {"kind": "learning", "game_id": "snake", "agent_id": "learning_value"}
+    config = {"kind": "learning", "game_id": "snake", "agent_id": "score_table"}
     sizes = {"rounds": 1, "games_per_round": 1, "validation_games": 1, "test_games": 1}
     identifier, _ = run(load_config(config | sizes), store)
     package = json.loads("".join(export_json(database, identifier)))

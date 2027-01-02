@@ -12,7 +12,7 @@ MISTAKE_RATES: dict[Difficulty, float] = {"easy": 0.5, "medium": 0.2, "hard": 0.
 class MistakeAgent(Agent):
     """Sometimes replace another agent's move with a random one.
 
-    It makes the rule-based opponent weaker on lower difficulty levels. The share of random
+    It makes the Fixed Rules opponent weaker on lower difficulty levels. The share of random
     moves is set in `MISTAKE_RATES`.
     """
 

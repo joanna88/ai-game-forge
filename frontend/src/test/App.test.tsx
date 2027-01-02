@@ -22,7 +22,7 @@ const BEST: AgentResult = {
   game_id: "snake",
   difficulty: "easy",
   opponent_id: "random",
-  agent_id: "learning_value",
+  agent_id: "score_table",
   model: null,
   phase: "test",
   games: 100,
@@ -78,7 +78,7 @@ test("dashboard shows the state of the application", async () => {
   expect(screen.getByRole("link", { name: "Human" }).getAttribute("href")).toBe("/playground");
   expect(screen.getByText("0.96")).toBeTruthy();
   expect(screen.getByText("100 games, easy, after learning")).toBeTruthy();
-  expect(await screen.findByRole("link", { name: "Rule-Based in Tic Tac Toe" })).toBeTruthy();
+  expect(await screen.findByRole("link", { name: "Fixed Rules in Tic Tac Toe" })).toBeTruthy();
   expect(await screen.findByText(/database schema 0004/)).toBeTruthy();
 });
 

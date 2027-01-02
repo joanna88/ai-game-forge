@@ -85,7 +85,7 @@ The difference in `outcome` (0–1) after and before learning is computed for ev
 | Contains zero | No evidence of improvement |
 | Entirely below zero | Worse |
 
-The result always comes with the number of games, the Random Agent's result, the share of fallback moves, and the model with its parameters.
+The result always comes with the number of games, the Random agent's result, the share of fallback moves, and the model with its parameters.
 
 ### How many games are enough
 

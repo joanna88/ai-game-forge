@@ -14,6 +14,6 @@
 
 **Start in experiments:** the seed draws 0 to 2 first moves. A human starts from an empty board.
 
-**Rules of Rule-Based Agent:** win, block, take the centre, a corner, any cell.
+**Rules of the agent:** win, block, take the centre, a corner, any cell.
 
 **Limitation:** the game has few positions, so an agent can memorise them instead of generalising.

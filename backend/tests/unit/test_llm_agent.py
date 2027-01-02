@@ -1,4 +1,4 @@
-"""LLM Agent and response parsing tests."""
+"""LLM agent and response parsing tests."""
 
 import time
 from typing import Literal

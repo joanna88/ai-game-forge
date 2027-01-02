@@ -14,4 +14,4 @@
 
 **Start in experiments:** the seed draws 0, 2 or 4 first moves, which never decide the game.
 
-**Rules of Rule-Based Agent:** win, block, avoid moves that give the opponent an immediate win, prefer columns closer to the centre.
+**Rules of the agent:** win, block, avoid moves that give the opponent an immediate win, prefer columns closer to the centre.

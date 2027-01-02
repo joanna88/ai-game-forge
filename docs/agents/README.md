@@ -2,24 +2,26 @@
 
 Every agent gets an observation and a list of legal moves and returns one move. It has no access to the game itself, so it cannot peek at hidden data. The code is in `backend/src/aigameforge/agents/`.
 
-| Agent | LLM | Learns | Role |
-|---|---|---|---|
-| Random | No | No | Baseline |
-| Rule-Based | No | No | Solid opponent |
-| LLM | Yes | No | Shows how a model copes without memory of earlier games |
-| Learning `value` | No | Yes | Learning from results |
-| Learning `reflective` | Yes | Yes | Learning through written lessons |
-| Human | No | – | You, in the Playground |
+| Agent | Identifier | Where a move comes from | LLM | Learns |
+|---|---|---|---|---|
+| Random | `random` | A draw | No | No |
+| Fixed Rules | `fixed_rules` | Rules written by a programmer for each game | No | No |
+| LLM | `llm` | The answer of a language model, without memory of earlier games | Yes | No |
+| LLM + Notes | `llm_notes` | The answer of a language model that also gets notes from earlier games | Yes | Yes, it writes the notes |
+| Score Table | `score_table` | The best score in a table of situations and moves | No | Yes, it corrects the scores |
+| Human | `human` | You, in the Playground | No | – |
 
-## Random Agent
+The identifiers are used in the terminal, in settings and in result files. Files with the earlier identifiers `rule_based`, `learning_reflective` and `learning_value` can still be imported.
+
+## Random
 
 Draws a legal move from the given seed. Every other agent should be better.
 
-## Rule-Based Agent
+## Fixed Rules
 
 Applies the fixed rules described with each game in [docs/games](../games/README.md). As an opponent it can be weakened: depending on the difficulty level, some of its moves are replaced with random ones.
 
-## LLM Agent
+## LLM
 
 1. It gets the rules, a description of the state, the legal moves, and its last five moves in this game with their rewards.
 2. The model answers in the format `{"action": "...", "reason": "short justification"}`.
@@ -50,13 +52,13 @@ The model follows the format perfectly, but **a valid move is not a good move**:
 
 Six games are too few to judge playing strength. They only show that the connection works and how long it takes.
 
-## Learning Agent
+## Agents that learn
 
 **Learning a strategy is not training a model.** LLM weights never change. What changes is the data the agent uses to choose a move.
 
-### The `value` variant
+### Score Table
 
-For similar situations it remembers how well each move turned out (tabular Q-learning). It usually picks the best known move, and during training it sometimes tries another one, less often as games go by. During evaluation it does not experiment.
+This agent has neither rules nor tools. It fills in a table by itself: for every situation it met, the score of each move (tabular Q-learning). It usually picks the best known move, and during training it sometimes tries another one, less often as games go by. During evaluation it does not experiment.
 
 A situation is described by a [simplified state key](../games/README.md#state-key), so knowledge is useful on new boards. **Limitation:** the simplification leaves information out, so the agent will not reach perfect play.
 
@@ -67,7 +69,7 @@ Average outcome (0–1) before and after learning, on 300 test games with seeds 
 | Game | Opponent | Random player | Before | After | Difference (95% interval) | Verdict |
 |---|---|---|---|---|---|---|
 | Tic Tac Toe | Random | 0.47 | 0.47 | 0.73 | +0.26 (+0.19 to +0.33) | Improved |
-| Tic Tac Toe | Rule-Based, easy | 0.26 | 0.26 | 0.61 | +0.35 (+0.29 to +0.40) | Improved |
+| Tic Tac Toe | Fixed Rules, easy | 0.26 | 0.26 | 0.61 | +0.35 (+0.29 to +0.40) | Improved |
 | Connect Four | Random | 0.54 | 0.54 | 0.53 | −0.01 (−0.08 to +0.07) | No evidence |
 | Snake, easy | – | 0.02 | 0.02 | 0.96 | +0.94 (+0.93 to +0.96) | Improved |
 | Snake, hard | – | 0.00 | 0.00 | 0.62 | +0.62 (+0.58 to +0.65) | Improved |
@@ -80,7 +82,7 @@ Connect Four has far more positions, so 3,000 games are not enough. After 10,000
 
 This is one experiment seed per game. You can repeat a row with another seed: `make bench-learning GAME=snake`, or `uv run aigameforge run --help` in the `backend` directory for all options.
 
-### The `reflective` variant
+### LLM + Notes
 
 ```mermaid
 flowchart LR

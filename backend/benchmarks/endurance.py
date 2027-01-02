@@ -23,8 +23,8 @@ from websockets.typing import Origin
 
 PORT = 8765
 ORIGIN = f"http://127.0.0.1:{PORT}"
-LEARNING = {"kind": "learning", "agent_id": "learning_value", "rounds": 5, "games_per_round": 1000}
-SERIES = {"kind": "series", "agent_id": "rule_based", "games": 5000, "detail": "full"}
+LEARNING = {"kind": "learning", "agent_id": "score_table", "rounds": 5, "games_per_round": 1000}
+SERIES = {"kind": "series", "agent_id": "fixed_rules", "games": 5000, "detail": "full"}
 PLAN: list[dict[str, Any]] = [
     LEARNING | {"game_id": "connect_four"},
     SERIES | {"game_id": "tic_tac_toe", "live": {"every": 100, "delay_ms": 5}},

@@ -25,7 +25,7 @@ You can pause and stop the game. The slider sets the time between the moves of a
 
 ## 3. Connect a language model
 
-Not needed for the Random, Rule-Based and Learning (value) agents.
+Not needed for the Random, Fixed Rules and Score Table agents.
 
 1. Start Ollama and download a model, see [README](../README.md#connecting-a-model).
 2. In **Models & Agents** choose the model and press the test button. The model gets one simple position. You see its answer and its response time.
@@ -105,9 +105,9 @@ Experiments on different boards cannot be compared directly, and the page says s
 Run these in the project directory. `--project backend` tells `uv` where the application is; without it you will see `Failed to spawn: aigameforge`.
 
 ```bash
-uv run --project backend aigameforge run --game snake --agent rule_based --games 1000
+uv run --project backend aigameforge run --game snake --agent fixed_rules --games 1000
 uv run --project backend aigameforge run --game snake --agent llm --model qwen3:1.7b --games 10
-uv run --project backend aigameforge run --kind learning --game snake --agent learning_value --rounds 10 --train 300
+uv run --project backend aigameforge run --kind learning --game snake --agent score_table --rounds 10 --train 300
 uv run --project backend aigameforge list
 uv run --project backend aigameforge export IDENTIFIER results.json   # or results.csv
 uv run --project backend aigameforge import results.json              # one or more files

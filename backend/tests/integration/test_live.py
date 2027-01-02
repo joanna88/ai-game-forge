@@ -11,7 +11,7 @@ from aigameforge.api import live_routes
 from aigameforge.live.bus import QUEUE_LENGTH, EventBus
 from tests.conftest import ORIGIN
 
-SERIES = {"kind": "series", "game_id": "snake", "agent_id": "rule_based", "games": 3}
+SERIES = {"kind": "series", "game_id": "snake", "agent_id": "fixed_rules", "games": 3}
 HEADERS = {"Origin": ORIGIN}
 LIVE = ORIGIN.replace("http", "ws") + "/api/live"
 
@@ -144,7 +144,7 @@ def test_dashboard_trend_and_strategy_through_the_api(logged_in: TestClient) -> 
     learning = {
         "kind": "learning",
         "game_id": "snake",
-        "agent_id": "learning_value",
+        "agent_id": "score_table",
         "rounds": 1,
         "games_per_round": 20,
         "validation_games": 5,

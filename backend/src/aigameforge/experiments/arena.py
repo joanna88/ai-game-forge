@@ -303,14 +303,14 @@ class Arena:
     def _opponent(self) -> Agent:
         """Create the opponent chosen in the settings.
 
-        Difficulty decides how often a rule-based one makes mistakes.
+        Difficulty decides how often Fixed Rules makes mistakes.
 
         Returns:
             A new agent.
         """
         assert not isinstance(self._config, MatchConfig)  # noqa: S101 - for the type checker
         agent = create_agent(self._config.opponent_id, self.game.spec)
-        if self._config.opponent_id == "rule_based":
+        if self._config.opponent_id == "fixed_rules":
             return MistakeAgent(agent, self._config.difficulty)
         return agent
 

@@ -130,13 +130,11 @@ def test_hostile_lesson_cannot_cause_an_illegal_move() -> None:
 def test_strategies_of_another_kind_or_game_are_refused() -> None:
     llm = LLMAccess(ScriptedProvider(), SETTINGS)
     value = ValueStrategy(game_id=SPEC.id, rules_version=SPEC.rules_version)
-    for agent_id, wrong in (("learning_value", strategy()), ("learning_reflective", value)):
+    for agent_id, wrong in (("score_table", strategy()), ("llm_notes", value)):
         with pytest.raises(AppError, match="another kind"):
             create_trainable_agent(agent_id, SPEC, llm, wrong)
     with pytest.raises(AppError, match="another game"):
-        create_trainable_agent(
-            "learning_reflective", create_game("tic_tac_toe").spec, llm, strategy()
-        )
+        create_trainable_agent("llm_notes", create_game("tic_tac_toe").spec, llm, strategy())
     with pytest.raises(AppError, match="does not learn"):
         create_trainable_agent("random", SPEC)
     with pytest.raises(AppError, match="no such agent"):

@@ -43,7 +43,7 @@ def config(**changes: Any) -> LearningConfig:
     """Return settings of a small experiment."""
     values = {
         "game_id": "snake",
-        "agent_id": "learning_value",
+        "agent_id": "score_table",
         "rounds": 2,
         "games_per_round": 150,
         "validation_games": 20,
@@ -78,7 +78,7 @@ def test_learning_agent_improves_on_new_seeds(database: Database) -> None:
         ).all()
     assert (row.status, row.error, row.finished_at is not None) == ("completed", "", True)
     assert row.result == json.loads(result.model_dump_json())
-    assert row.config["agent_id"] == "learning_value"
+    assert row.config["agent_id"] == "score_table"
     assert {phase: count for phase, count in counts} == {
         "baseline": 40,
         "train": 300,
@@ -226,7 +226,7 @@ def test_continuing_from_a_stored_strategy_does_not_change_it(database: Database
 
 def test_same_seed_gives_same_result(database: Database) -> None:
     store = ExperimentStore(database)
-    settings = config(game_id="connect_four", opponent_id="rule_based")
+    settings = config(game_id="connect_four", opponent_id="fixed_rules")
     assert learn(settings, store)[1] == learn(settings, store)[1]
 
 
@@ -242,7 +242,7 @@ class CoachedProvider(FirstLegalProvider):
 
 def test_reflective_agent_goes_through_the_same_protocol(database: Database) -> None:
     store = ExperimentStore(database)
-    settings = config(agent_id="learning_reflective", games_per_round=2, model=MODEL)
+    settings = config(agent_id="llm_notes", games_per_round=2, model=MODEL)
     experiment, result = learn(settings, store, CoachedProvider())
     initial, coached = store.strategies(experiment)
     assert isinstance(coached.strategy, ReflectiveStrategy)
@@ -260,7 +260,7 @@ def test_random_moves_instead_of_answers_are_pointed_out(database: Database) -> 
         def generate(self, question: LLMRequest, cancel: CancelToken) -> LLMResponse:
             return LLMResponse("I would rather talk about the weather.")
 
-    settings = config(agent_id="learning_reflective", games_per_round=2, model=MODEL)
+    settings = config(agent_id="llm_notes", games_per_round=2, model=MODEL)
     _, result = learn(settings, ExperimentStore(database), Babbling())
     assert result.fallback_before == 1
     assert any("100% of the moves" in warning for warning in result.warnings)
@@ -281,7 +281,7 @@ class DyingProvider(FirstLegalProvider):
 
 def test_failure_and_cancellation_keep_finished_games(database: Database) -> None:
     store = ExperimentStore(database)
-    identifier = store.create(config(agent_id="learning_reflective", model=MODEL))
+    identifier = store.create(config(agent_id="llm_notes", model=MODEL))
     execute(identifier, store, ModelHub([DyingProvider()]), RunControl(), lambda _k, _d: None)
 
     control = RunControl()

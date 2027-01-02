@@ -1,4 +1,4 @@
-"""Rule-based agent."""
+"""Agent with fixed rules."""
 
 from collections.abc import Callable
 
@@ -18,7 +18,7 @@ RULES: dict[str, Rules] = {
 }
 
 
-class RuleBasedAgent(Agent):
+class FixedRulesAgent(Agent):
     """Apply fixed rules written for a specific game.
 
     It does not learn. It serves as an opponent and as a strong point of comparison.
@@ -35,7 +35,7 @@ class RuleBasedAgent(Agent):
         """
         if game_id not in RULES:
             raise AppError(
-                "agent_not_supported", "The rule-based agent does not know this game.", 422
+                "agent_not_supported", "The Fixed Rules agent does not know this game.", 422
             )
         self._rules = RULES[game_id]
 

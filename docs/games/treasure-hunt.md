@@ -22,4 +22,4 @@ Only the scoring system knows the shortest path. The agent does not know where t
 
 A viewer sees the whole map. A human playing alone sees as much as an agent.
 
-**Rules of Rule-Based Agent:** go to the visible treasure, then to a nearby coin, otherwise to the nearest unexplored area.
+**Rules of the agent:** go to the visible treasure, then to a nearby coin, otherwise to the nearest unexplored area.

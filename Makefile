@@ -60,8 +60,8 @@ audit: ## Check libraries for known vulnerabilities (needs the internet)
 	cd frontend && npm audit
 
 GAME ?= snake
-bench-learning: ## Check whether the value agent learns, e.g. GAME=tic_tac_toe
-	cd backend && uv run --locked aigameforge run --kind learning --agent learning_value --game $(GAME) --rounds 10 --train 300 --validation 200 --test 300
+bench-learning: ## Check whether Score Table learns, e.g. GAME=tic_tac_toe
+	cd backend && uv run --locked aigameforge run --kind learning --agent score_table --game $(GAME) --rounds 10 --train 300 --validation 200 --test 300
 
 check: check-docs check-backend check-frontend ## Run the full quality gate
 

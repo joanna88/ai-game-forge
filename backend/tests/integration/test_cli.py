@@ -28,7 +28,7 @@ def stored(settings: Settings) -> Iterator[ExperimentStore]:
 def test_series_export_and_import(
     settings: Settings, tmp_path: Path, capsys: pytest.CaptureFixture[str], stored: ExperimentStore
 ) -> None:
-    assert run_command(settings, ["run", "--games", "30", "--agent", "rule_based"]) == 0
+    assert run_command(settings, ["run", "--games", "30", "--agent", "fixed_rules"]) == 0
     printed = capsys.readouterr().out
     assert "Up to 30 games" in printed
     assert "Finished as completed" in printed
@@ -61,7 +61,7 @@ def test_learning_from_a_settings_file(
             {
                 "kind": "learning",
                 "game_id": "snake",
-                "agent_id": "learning_value",
+                "agent_id": "score_table",
                 "rounds": 1,
                 "games_per_round": 100,
                 "validation_games": 5,

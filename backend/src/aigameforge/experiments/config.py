@@ -5,6 +5,7 @@ from typing import Annotated, Literal
 from pydantic import (
     AfterValidator,
     BaseModel,
+    BeforeValidator,
     ConfigDict,
     Field,
     TypeAdapter,
@@ -22,6 +23,28 @@ type Detail = Literal["full", "sampled", "summary"]
 
 FULL_DETAIL_GAMES = 100
 HUMAN = "human"
+# Files exported by earlier versions contain these identifiers.
+_OLD_AGENT_IDS = {
+    "rule_based": "fixed_rules",
+    "learning_value": "score_table",
+    "learning_reflective": "llm_notes",
+}
+
+
+def _current_id(value: object) -> object:
+    """Replace an old identifier of an agent with the present one.
+
+    Args:
+        value: The identifier before it is checked.
+
+    Returns:
+        The present identifier, or the value unchanged.
+    """
+    return _OLD_AGENT_IDS.get(value, value) if isinstance(value, str) else value
+
+
+type AgentId = Annotated[str, BeforeValidator(_current_id), Field(max_length=50)]
+type OpponentId = Annotated[Literal["random", "fixed_rules"], BeforeValidator(_current_id)]
 
 
 class ModelChoice(BaseModel):
@@ -71,7 +94,7 @@ class _Common(BaseModel):
     Attributes:
         name: Optional name given by the user.
         game_id: The game.
-        difficulty: Board difficulty, or strength of the rule-based opponent.
+        difficulty: Board difficulty, or strength of the Fixed Rules opponent.
         seed: Source of all randomness.
         detail: How much to store about decisions; `None` picks it by the number of games.
         live: Games to be watched.
@@ -100,10 +123,10 @@ class _Tested(_Common):
         opponent_id: The opponent in two-player games.
     """
 
-    agent_id: str = Field(max_length=50)
+    agent_id: AgentId
     model: ModelChoice | None = None
     strategy_id: str | None = Field(default=None, max_length=50)
-    opponent_id: Literal["random", "rule_based"] = "random"
+    opponent_id: OpponentId = "random"
 
     def stored_detail(self, games: int) -> Detail:
         """Return the chosen level of detail, or the default for this number of games.
@@ -172,7 +195,7 @@ class PlayerConfig(BaseModel):
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    agent_id: str = Field(max_length=50)
+    agent_id: AgentId
     model: ModelChoice | None = None
     strategy_id: str | None = Field(default=None, max_length=50)
 

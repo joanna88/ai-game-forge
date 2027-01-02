@@ -70,7 +70,7 @@ def _parser() -> argparse.ArgumentParser:
     run.add_argument("--name", default="")
     run.add_argument("--game", default="tic_tac_toe")
     run.add_argument("--agent", default="random")
-    run.add_argument("--opponent", default="random", choices=("random", "rule_based"))
+    run.add_argument("--opponent", default="random", choices=("random", "fixed_rules"))
     run.add_argument("--difficulty", default="easy", choices=("easy", "medium", "hard"))
     run.add_argument("--seed", type=int, default=0)
     run.add_argument("--strategy", help="identifier of a stored strategy to use")

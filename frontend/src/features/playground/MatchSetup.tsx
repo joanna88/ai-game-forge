@@ -28,7 +28,7 @@ const agent = (agent_id: string): PlayerConfig => ({ agent_id, model: null, stra
 /** Choosing a game and who plays it. */
 export function MatchSetup({ games, agents, disabled, onStart }: Props) {
   const [gameId, setGameId] = useState<GameId>("tic_tac_toe");
-  const [players, setPlayers] = useState([agent("rule_based"), agent("random")]);
+  const [players, setPlayers] = useState([agent("fixed_rules"), agent("random")]);
   const [difficulty, setDifficulty] = useState<Difficulty>("easy");
   const [seed, setSeed] = useState(Number.NaN);
   const [delay, setDelay] = useState(500);

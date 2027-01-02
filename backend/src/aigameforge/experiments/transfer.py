@@ -130,7 +130,7 @@ class EpisodePart(_Part):
         fallback_moves: Number of moves drawn at random after failed answers.
         prompt_tokens: Tokens in questions, or `None` when unknown.
         completion_tokens: Tokens in answers, or `None` when unknown.
-        decision_ms: Average time of one decision, in milliseconds.
+        decision_ms: Total time of the decisions in the game, in milliseconds.
         duration_ms: Time of the game in milliseconds, without waiting for a viewer.
         decisions: Stored details of decisions.
     """
@@ -344,7 +344,8 @@ def _add_experiment(session: Session, part: ExperimentPart) -> None:
     config = load_config(part.config)
     session.add(
         ExperimentRow(
-            **part.model_dump(exclude={"id", "created_at", "finished_at"}),
+            **part.model_dump(exclude={"id", "created_at", "finished_at", "config"}),
+            config=config.model_dump(mode="json"),
             id=str(part.id),
             created_at=_naive(part.created_at),
             finished_at=_naive(part.finished_at),

@@ -20,7 +20,7 @@ def test_health_needs_no_session(client: TestClient) -> None:
 def test_system_reports_real_database(logged_in: TestClient) -> None:
     body = logged_in.get("/api/system").json()
     assert body["version"] == __version__
-    assert body["database"] == {"status": "ok", "revision": "0004"}
+    assert body["database"] == {"status": "ok", "revision": "0005"}
     assert body["uptime_seconds"] >= 0
 
 

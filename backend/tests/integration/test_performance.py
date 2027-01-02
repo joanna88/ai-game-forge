@@ -20,7 +20,7 @@ GAMES = 1000
 def test_thousand_games_are_fast_and_complete(database: Database) -> None:
     store = ExperimentStore(database)
     config = SeriesConfig(
-        game_id="tic_tac_toe", agent_id="random", opponent_id="rule_based", games=GAMES
+        game_id="tic_tac_toe", agent_id="random", opponent_id="fixed_rules", games=GAMES
     )
     identifier = store.create(config)
     started = time.perf_counter()

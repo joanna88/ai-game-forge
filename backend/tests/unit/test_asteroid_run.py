@@ -2,7 +2,7 @@
 
 import pytest
 
-from aigameforge.agents.rule_based import RuleBasedAgent
+from aigameforge.agents.fixed_rules import FixedRulesAgent
 from aigameforge.games.asteroid_run import MAX_SHOTS, SIZE, AsteroidRun
 from aigameforge.games.base import Difficulty, GameConfig, IllegalActionError
 
@@ -113,7 +113,7 @@ def test_every_course_can_be_finished(level: Difficulty) -> None:
 
 
 def test_rules_shoot_only_when_they_must(game: AsteroidRun) -> None:
-    agent = RuleBasedAgent("asteroid_run")
+    agent = FixedRulesAgent("asteroid_run")
 
     def pick() -> tuple[str, str]:
         decision = agent.decide(game.observe(0), game.legal_actions())

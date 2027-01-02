@@ -1,5 +1,6 @@
 """Database and migration tests."""
 
+import json
 from pathlib import Path
 
 from alembic import command
@@ -17,7 +18,7 @@ def test_migration_from_empty_file_can_be_repeated(tmp_path: Path) -> None:
     assert database.revision() is None
     database.migrate()
     database.migrate()
-    assert database.revision() == "0004"
+    assert database.revision() == "0005"
     database.close()
 
 
@@ -76,3 +77,30 @@ def test_games_from_the_previous_version_are_kept(tmp_path: Path) -> None:
         (name, number, number + 1) for name in ("a", "b") for number in range(3)
     ]
     assert kinds == ["learning"]
+
+
+def test_old_agent_names_are_replaced(tmp_path: Path) -> None:
+    database = Database(tmp_path / "lab.db")
+    config = Config()
+    config.set_main_option("script_location", str(_MIGRATIONS))
+    old = {
+        "series": {"agent_id": "learning_value", "opponent_id": "rule_based", "seed": 1},
+        "match": {"players": [{"agent_id": "human"}, {"agent_id": "learning_reflective"}]},
+    }
+    with database.engine.begin() as connection:
+        config.attributes["connection"] = connection
+        command.upgrade(config, "0004")
+        for name, settings in old.items():
+            connection.exec_driver_sql(
+                "INSERT INTO experiments (id, created_at, status, error, config) VALUES "
+                "(?, '2026-12-30 08:00:00', 'completed', '', ?)",
+                (name, json.dumps(settings)),
+            )
+    database.migrate()
+    with database.engine.connect() as connection:
+        rows = connection.exec_driver_sql("SELECT id, config FROM experiments").all()
+    database.close()
+    assert {name: json.loads(settings) for name, settings in rows} == {
+        "series": {"agent_id": "score_table", "opponent_id": "fixed_rules", "seed": 1},
+        "match": {"players": [{"agent_id": "human"}, {"agent_id": "llm_notes"}]},
+    }

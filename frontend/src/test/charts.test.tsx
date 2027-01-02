@@ -50,9 +50,9 @@ afterEach(() => {
 });
 
 test("a few columns are labelled with the agent and the outcome", async () => {
-  show([result("learning_value", 0.96), result("random", 0, 1)]);
+  show([result("score_table", 0.96), result("random", 0, 1)]);
   expect(await screen.findByText("Random")).toBeTruthy();
-  expect(screen.getByText("(value)")).toBeTruthy();
+  expect(screen.getByText("Score Table", { selector: "tspan" })).toBeTruthy();
   expect(screen.getByText("0.00")).toBeTruthy();
 });
 

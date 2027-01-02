@@ -137,7 +137,7 @@ export interface SeriesConfig {
   agent_id: string;
   model: ModelChoice | null;
   strategy_id: string | null;
-  opponent_id: "random" | "rule_based";
+  opponent_id: "random" | "fixed_rules";
   games: number;
 }
 

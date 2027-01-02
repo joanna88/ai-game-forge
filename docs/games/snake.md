@@ -19,4 +19,4 @@
 - **Limit:** the game also ends after a number of moves without food equal to twice the number of cells. This prevents endless circling.
 - **Obstacles** neither split the board nor create dead ends.
 
-**Rules of Rule-Based Agent:** the shortest path to the food (BFS); when there is none, the move with the most available space.
+**Rules of the agent:** the shortest path to the food (BFS); when there is none, the move with the most available space.

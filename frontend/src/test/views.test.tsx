@@ -93,7 +93,7 @@ test("the Playground starts the chosen game", async () => {
     kind: "match",
     game_id: "snake",
     seed: 7,
-    players: [{ agent_id: "rule_based", model: null }],
+    players: [{ agent_id: "fixed_rules", model: null }],
   });
 });
 
@@ -121,7 +121,7 @@ test("the builder shows an estimate and creates the experiment", async () => {
   expect(await screen.findByText("About 2.0 s", {}, { timeout: 3000 })).toBeTruthy();
   expect(screen.getByText(/Careful/)).toBeTruthy();
   await click("Start the experiment");
-  expect(await screen.findByRole("heading", { name: "Rule-Based in Tic Tac Toe" })).toBeTruthy();
+  expect(await screen.findByRole("heading", { name: "Fixed Rules in Tic Tac Toe" })).toBeTruthy();
   expect(calls.find(({ path, method }) => method === "POST" && path === "/api/experiments")?.body)
     .toEqual({ ...SERIES, games: 1000 });
 });

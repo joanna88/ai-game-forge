@@ -64,8 +64,8 @@ The system and the browser need memory too, so a model gets only part of the 8 G
 Only Qwen3 1.7B was measured: it always answered in the right format, in about 1–1.5 s, but it plays weakly ([results](docs/agents/README.md#measurements-with-a-real-model)). It stays the default because it is fast and fits in memory. A larger model may play better; that is a question for an experiment.
 
 ### TD-10: Two kinds of learning
-- `value` learns statistically which moves give good results. It works without an LLM and makes it possible to verify the whole system.
-- `reflective` asks an LLM for lessons after games and adds them to later prompts.
+- Score Table (`score_table`) learns statistically which moves give good results. It works without an LLM and makes it possible to verify the whole system.
+- LLM + Notes (`llm_notes`) asks an LLM for lessons after games and adds them to later prompts.
 
 **Neither changes the model's weights.** With only the second variant, a bug in the system could not be told apart from the weakness of a small model.
 
@@ -113,7 +113,7 @@ A test compares the course of 60 games of each kind with a stored digest. It det
 When the model gives a wrong answer, the agent plays a fallback move. When the model is not running at all, the game is interrupted. Otherwise 1000 games of random moves would look like the model's result.
 
 ### TD-23: The model does not see its own earlier justifications
-The prompt contains only game data: the state, legal moves, and the agent's recent moves with rewards. Text written by the model does not return to it, so a wrong or hostile sentence cannot reinforce itself. Lessons in the `reflective` variant are a controlled exception.
+The prompt contains only game data: the state, legal moves, and the agent's recent moves with rewards. Text written by the model does not return to it, so a wrong or hostile sentence cannot reinforce itself. Lessons of LLM + Notes are a controlled exception.
 
 ### TD-24: A custom downloader instead of huggingface-hub
 Downloading models requires a size preview, consent bound to an exact version, an allow-list of files, cancellation and checksum verification. This takes only a few HTTP requests, which avoids another dependency and keeps every check in one tested place. **Cost:** an interrupted download starts again from the beginning, and models split into subdirectories are not supported.
@@ -204,3 +204,6 @@ Successive experiments often use different agents. A line between them looked li
 
 ### TD-52: Courses of Asteroid Run can always be finished
 A course drawn completely at random could be impossible, and a loss would then say nothing about the player. The generator therefore first draws a hidden way and puts obstacles around it. The way needs a shot only at barriers, which are far enough apart for the gun to recharge. A test follows 600 courses to the end. The whole course is drawn at the start, so it does not depend on what the player does.
+
+### TD-54: Names of agents say where a move comes from
+The earlier names, such as `learning_value` and `learning_reflective`, described the algorithm and were hard to tell apart. Now the name says what decides: Fixed Rules, LLM, LLM + Notes, Score Table. The database is updated at the next start, and files with the earlier identifiers can still be imported. **Cost:** a small table of old identifiers stays in the code.

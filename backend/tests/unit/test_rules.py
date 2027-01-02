@@ -1,8 +1,8 @@
-"""Rule-Based Agent scenarios."""
+"""Fixed Rules scenarios."""
 
 import pytest
 
-from aigameforge.agents.rule_based import RuleBasedAgent
+from aigameforge.agents.fixed_rules import FixedRulesAgent
 from aigameforge.core.errors import AppError
 from aigameforge.games.base import Action, GameConfig, Observation
 from aigameforge.games.registry import create_game
@@ -15,7 +15,7 @@ def choice(game_id: str, moves: str) -> tuple[Action, str]:
     for move in moves:
         game.step(move)
     observation = game.observe(game.current_player())
-    decision = RuleBasedAgent(game_id).decide(observation, game.legal_actions())
+    decision = FixedRulesAgent(game_id).decide(observation, game.legal_actions())
     return decision.action, decision.reason
 
 
@@ -42,7 +42,7 @@ def test_connect_four_avoids_setting_up_a_win() -> None:
     board[5][0] = board[5][2] = 1
     board[5][1] = 0
     legal = tuple("0123456")
-    decision = RuleBasedAgent("connect_four").decide(
+    decision = FixedRulesAgent("connect_four").decide(
         Observation(1, {"board": board, "me": 1}, "", ""), legal
     )
     assert decision.action != "3"
@@ -51,7 +51,7 @@ def test_connect_four_avoids_setting_up_a_win() -> None:
 def snake_choice(snake: list[list[int]], food: list[int], legal: tuple[Action, ...]) -> Action:
     """Return the rules' move on an 8x8 board without obstacles."""
     data = {"size": 8, "snake": snake, "food": food, "obstacles": []}
-    return RuleBasedAgent("snake").decide(Observation(0, data, "", ""), legal).action
+    return FixedRulesAgent("snake").decide(Observation(0, data, "", ""), legal).action
 
 
 def test_snake_path_space_and_dead_end() -> None:
@@ -73,7 +73,7 @@ def test_treasure_hunt_priorities() -> None:
         "coins": [[2, 0]],
         "treasure": [0, 2],
     }
-    agent = RuleBasedAgent("treasure_hunt")
+    agent = FixedRulesAgent("treasure_hunt")
     legal = ("up", "down", "left", "right")
 
     def pick(**changes: object) -> str:
@@ -86,4 +86,4 @@ def test_treasure_hunt_priorities() -> None:
 
 def test_unknown_game_is_refused() -> None:
     with pytest.raises(AppError, match="does not know this game"):
-        RuleBasedAgent("chess")
+        FixedRulesAgent("chess")

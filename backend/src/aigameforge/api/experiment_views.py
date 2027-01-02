@@ -141,7 +141,7 @@ class EpisodeView(_View):
         fallback_moves: Number of moves drawn at random after failed answers.
         prompt_tokens: Tokens in questions, or `None` when unknown.
         completion_tokens: Tokens in answers, or `None` when unknown.
-        decision_ms: Average time of one decision, in milliseconds.
+        decision_ms: Total time of the decisions in the game, in milliseconds.
         duration_ms: Time of the game in milliseconds, without waiting for a viewer.
         detailed: Whether details of every move were stored.
     """

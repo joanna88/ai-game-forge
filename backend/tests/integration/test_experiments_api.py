@@ -186,7 +186,7 @@ def match(*players: Any, **changes: Any) -> Any:
 
 
 def test_person_plays_against_an_agent(services: Services) -> None:
-    identifier = services.matches.start(match("human", "rule_based"))
+    identifier = services.matches.start(match("human", "fixed_rules"))
     with pytest.raises(AppError, match="Stop the current game"):
         services.matches.start(match("random", "random"))
     with pytest.raises(AppError, match="No person"):
@@ -273,7 +273,7 @@ def test_whole_path_through_the_api(logged_in: TestClient) -> None:
     assert next(g["id"] for g in client.get("/api/games").json()) == "tic_tac_toe"
     agents = {a["id"]: a for a in client.get("/api/agents").json()}
     assert agents["human"]["playground_only"]
-    assert agents["learning_reflective"]["needs_llm"]
+    assert agents["llm_notes"]["needs_llm"]
     assert client.post("/api/experiments/estimate", json=FAST).json()["games"] == 5
 
     details = finished(client, FAST | {"name": "First"})
@@ -293,7 +293,7 @@ def test_whole_path_through_the_api(logged_in: TestClient) -> None:
         {
             "kind": "learning",
             "game_id": "tic_tac_toe",
-            "agent_id": "learning_value",
+            "agent_id": "score_table",
             "rounds": 1,
             "games_per_round": 5,
             "validation_games": 2,
@@ -381,7 +381,7 @@ def test_metrics_can_be_read_while_games_are_added(services: Services) -> None:
     config = {
         "kind": "learning",
         "game_id": "tic_tac_toe",
-        "agent_id": "learning_value",
+        "agent_id": "score_table",
         "rounds": 1,
         "games_per_round": 1,
         "validation_games": 1,

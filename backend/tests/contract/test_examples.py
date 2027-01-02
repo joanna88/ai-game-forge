@@ -4,6 +4,7 @@ import ast
 import json
 import re
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -53,18 +54,26 @@ def test_notebook_is_valid_and_asks_before_a_download(
     }
     assert settings["AGREE_TO_DOWNLOAD"] is False
     LLMSettings(model="any", **settings["MODEL_SETTINGS"])
-    config = load_config(settings["EXPERIMENT"] | {"agent_id": "learning_value"})
+    config = load_config(settings["EXPERIMENT"] | {"agent_id": "score_table"})
     assert not isinstance(config, MatchConfig)
     check_config(config, ExperimentStore(database), ModelHub([]))
 
 
 @pytest.mark.parametrize("quick", [True, False])
-@pytest.mark.parametrize("kind", ["learning", "series"])
-def test_notebook_starts_a_valid_experiment(
+@pytest.mark.parametrize("kind", ["learning", "series", "comparison"])
+def test_notebook_starts_valid_experiments(
     notebook: list[str], kind: str, quick: bool, tmp_path: Path
 ) -> None:
     source = re.sub(r"QUICK_TRIAL = \w+", f"QUICK_TRIAL = {quick}", notebook[0])
-    values: dict[str, Any] = {"json": json, "name": "model", "WORK": tmp_path, "show": print}
+    source = re.sub(r"COMPARE_MODELS = \w+", f"COMPARE_MODELS = {kind == 'comparison'}", source)
+    started = []
+    values: dict[str, Any] = {
+        "json": json,
+        "os": SimpleNamespace(environ={}),
+        "models": {"small": False, "big": True},
+        "WORK": tmp_path,
+        "show": lambda *command: started.append(load_config(json.loads(command[-1].read_text()))),
+    }
     exec(source, values)  # noqa: S102 - the notebook is a part of the project
     if kind == "series":  # as its comments tell the reader to do
         removed = ("rounds", "games_per_round", "validation_games", "test_games")
@@ -72,5 +81,15 @@ def test_notebook_starts_a_valid_experiment(
         values["EXPERIMENT"] = kept | {"kind": "series", "agent_id": "llm", "games": 200}
     (step,) = [cell for cell in notebook if "experiment.json" in cell]
     exec(step, values)  # noqa: S102
-    config = load_config(json.loads((tmp_path / "experiment.json").read_text()))
-    assert (config.kind, config.total_games < 25) == (kind, quick)
+    if kind == "comparison":
+        assert [getattr(config, "agent_id", "") for config in started] == [
+            "random",
+            "fixed_rules",
+            "llm",
+            "llm",
+        ]
+        assert values["os"].environ["AIGAMEFORGE_TRANSFORMERS_4BIT"] == "True"
+        assert {config.total_games for config in started} == {3 if quick else 20}
+    else:
+        (config,) = started
+        assert (config.kind, config.total_games < 25) == (kind, quick)

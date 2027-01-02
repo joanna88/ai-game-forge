@@ -11,7 +11,7 @@ Language models (LLMs) and simpler agents play games on your own computer, and y
 ## What you can do
 
 - Pick a game: Tic Tac Toe, Connect Four, Snake, Treasure Hunt or Asteroid Run.
-- Pick an agent: random, rule-based, LLM or learning. You can also play yourself.
+- Pick an agent: random moves, fixed rules, an LLM, or one that learns. You can also play yourself.
 - Connect a local model through Ollama, Hugging Face Transformers or llama.cpp. Optionally, a model in the Hugging Face cloud.
 - Play, say, 1000 games in fast mode, without drawing the board.
 - Watch selected games live, or replay them later move by move.
@@ -48,7 +48,7 @@ The [tutorial](docs/TUTORIAL.md) leads through them step by step and says where 
 
 | Question | Scenario | Language model |
 |---|---|---|
-| How good is the rule-based player? | [Play against the computer](docs/TUTORIAL.md#scenario-1-play-against-the-computer) | Not needed |
+| How good is the Fixed Rules player? | [Play against the computer](docs/TUTORIAL.md#scenario-1-play-against-the-computer) | Not needed |
 | Can an agent learn Snake from nothing? | [Check whether an agent learns](docs/TUTORIAL.md#scenario-2-check-whether-an-agent-learns) | Not needed |
 | What happens during hundreds of games? | [Watch a game during an experiment](docs/TUTORIAL.md#scenario-3-watch-a-game-during-an-experiment) | Not needed |
 | Is a small language model better than chance? | [Compare players](docs/TUTORIAL.md#scenario-4-compare-a-language-model-with-other-players) | Not needed, uses samples |

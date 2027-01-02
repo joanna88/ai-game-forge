@@ -30,10 +30,10 @@ const agent = (id: string, name: string, rest: Partial<AgentView> = {}): AgentVi
   ...rest,
 });
 export const AGENTS = [
-  agent("random", "Random Agent"),
-  agent("rule_based", "Rule-Based Agent"),
-  agent("llm", "LLM Agent", { needs_llm: true }),
-  agent("learning_value", "Learning Agent (value)", { learns: true }),
+  agent("random", "Random"),
+  agent("fixed_rules", "Fixed Rules"),
+  agent("llm", "LLM", { needs_llm: true }),
+  agent("score_table", "Score Table", { learns: true }),
   agent("human", "Human", { playground_only: true }),
 ];
 
@@ -180,7 +180,7 @@ export const SERIES: SeriesConfig = {
   seed: 0,
   detail: null,
   live,
-  agent_id: "rule_based",
+  agent_id: "fixed_rules",
   model: null,
   strategy_id: null,
   opponent_id: "random",
