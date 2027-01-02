@@ -86,7 +86,9 @@ def test_notebook_starts_valid_experiments(
             "random",
             "fixed_rules",
             "llm",
+            "llm_rules",
             "llm",
+            "llm_rules",
         ]
         assert values["os"].environ["AIGAMEFORGE_TRANSFORMERS_4BIT"] == "True"
         assert {config.total_games for config in started} == {3 if quick else 20}

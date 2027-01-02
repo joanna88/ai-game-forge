@@ -11,7 +11,7 @@ Language models (LLMs) and simpler agents play games on your own computer, and y
 ## What you can do
 
 - Pick a game: Tic Tac Toe, Connect Four, Snake, Treasure Hunt or Asteroid Run.
-- Pick an agent: random moves, fixed rules, an LLM, or one that learns. You can also play yourself.
+- Pick an [agent](#agents): random moves, fixed rules, an LLM, or one that learns. You can also play yourself.
 - Connect a local model through Ollama, Hugging Face Transformers or llama.cpp. Optionally, a model in the Hugging Face cloud.
 - Play, say, 1000 games in fast mode, without drawing the board.
 - Watch selected games live, or replay them later move by move.
@@ -25,6 +25,23 @@ Language models (LLMs) and simpler agents play games on your own computer, and y
 | **Comparison.** Several players on the same boards. <br> ![Comparison of three players](docs/images/comparison.png) | **Agent Inspector.** What the agent saw, chose and why. <br> ![Replay with the Agent Inspector](docs/images/inspector.png) |
 
 These screenshots show real results from the [sample experiments](examples/README.md). The illustration at the top was generated with Gemini.
+
+## Agents
+
+An agent is a player controlled by a program. Half of them need a language model, the others work without one. All play with the same rules, so they can be compared.
+
+| Agent | Language model | How it chooses a move | Learns from its games | Games |
+|---|---|---|---|---|
+| **Without a model** | | | | |
+| Random `random` | No | Draws any legal move. The reference point for the others | No | All |
+| Fixed Rules `fixed_rules` | No | Follows rules written by a programmer | No | All |
+| Score Table `score_table` | No | Takes the move with the best score in its table of situations | **Yes**, it corrects the scores | All |
+| **With a model** | | | | |
+| LLM `llm` | **Yes** | Asks the model, which sees only the position | No | All |
+| LLM + Rules `llm_rules` | **Yes** | Asks the model and tells it what each move leads to | No | Asteroid Run |
+| LLM + Notes `llm_notes` | **Yes** | Asks the model and adds notes from earlier games | **Yes**, the model writes the notes | All |
+
+The names in `code` are used in the terminal, in settings and in the [Kaggle notebook](docs/KAGGLE.md). Details and measurements: [docs/agents](docs/agents/README.md).
 
 ## What the Dashboard shows
 

@@ -18,7 +18,7 @@ Kaggle offers free notebooks with a GPU. There you can use a bigger model than a
    - *Add Input*: a model in the Transformers format, **or** later agree to a download from Hugging Face,
    - accelerator **GPU T4 x2**, not P100, which current PyTorch does not support,
    - *Internet on*. Kaggle may ask you to confirm your phone number.
-4. Choose what to run in the first code cell. `COMPARE_MODELS = True` lets all attached models play the same games without learning and ranks them. `False` runs a learning experiment with one model.
+4. Choose what to run in the first code cell. `COMPARE_MODELS = True` lets all attached models play the same games without learning and ranks them. In Asteroid Run every model plays twice, alone and as LLM + Rules. `False` runs a learning experiment with one model.
 5. With a new model, start with a short trial of a few games: set `QUICK_TRIAL = True` in the first code cell and run all cells. When it works, set `QUICK_TRIAL = False` and run the notebook again for a real answer.
 6. Download `results-….json` from *Output* and import it:
 

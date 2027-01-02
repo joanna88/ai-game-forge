@@ -6,7 +6,7 @@ First version.
 
 **Games and agents**
 - Five games: Tic Tac Toe, Connect Four, Snake, Treasure Hunt and Asteroid Run. Every game can be replayed from its seed and moves.
-- Agents: Random, Fixed Rules, LLM, LLM + Notes and Score Table. Results with the earlier names `rule_based`, `learning_reflective` and `learning_value` are still read. A person can play too.
+- Agents: Random, Fixed Rules, LLM, LLM + Rules (Asteroid Run only), LLM + Notes and Score Table. Results with the earlier names `rule_based`, `learning_reflective` and `learning_value` are still read. A person can play too.
 - Learning from results, or through short lessons written by a language model.
 
 **Models**

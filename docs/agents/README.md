@@ -7,6 +7,7 @@ Every agent gets an observation and a list of legal moves and returns one move. 
 | Random | `random` | A draw | No | No |
 | Fixed Rules | `fixed_rules` | Rules written by a programmer for each game | No | No |
 | LLM | `llm` | The answer of a language model, without memory of earlier games | Yes | No |
+| LLM + Rules | `llm_rules` | The answer of a language model, which is told by rules what every move leads to. Only Asteroid Run | Yes | No |
 | LLM + Notes | `llm_notes` | The answer of a language model that also gets notes from earlier games | Yes | Yes, it writes the notes |
 | Score Table | `score_table` | The best score in a table of situations and moves | No | Yes, it corrects the scores |
 | Human | `human` | You, in the Playground | No | – |

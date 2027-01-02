@@ -12,6 +12,7 @@ const AGENT_NAMES: Record<string, string> = {
   random: "Random",
   fixed_rules: "Fixed Rules",
   llm: "LLM",
+  llm_rules: "LLM + Rules",
   score_table: "Score Table",
   llm_notes: "LLM + Notes",
   human: "Human",

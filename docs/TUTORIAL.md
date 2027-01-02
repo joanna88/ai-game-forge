@@ -29,7 +29,7 @@ Three ideas are enough to understand the screens:
 
 | Word | Meaning |
 |---|---|
-| **Agent** | A player controlled by a program: random moves, fixed rules, a language model or learning |
+| **Agent** | A player controlled by a program: random moves, fixed rules, a language model or learning. [All agents in one table](../README.md#agents) |
 | **Experiment** | Many games of one agent, played quickly and without drawing |
 | **Outcome** | The result of a game from 0 (worst) to 1 (best). In two-player games: loss 0, draw 0.5, win 1 |
 
@@ -164,9 +164,11 @@ The reason is text written by the model. It does not show how the choice was rea
 2. Press *Use as default*.
 3. In **New experiment** choose *How well an agent plays*, a game and the agent *LLM*. Start with **5** games.
 4. Look at the expected time. On a Mac with 8 GB of memory, the 30 sample games of Snake took about 4.5 minutes.
-5. When it works, repeat it with more games. Run the same settings with the *Random* and compare both as in scenario 4.
+5. When it works, repeat it with more games. Run the same settings with the agent *Random* and compare both as in scenario 4.
 
 **What to look at:** besides the outcome, *rejected answers* and *random fallback moves* in the summary. When there are many of them, the model does not follow the format, and the result says little about how it plays.
+
+In *Asteroid Run* there is also the agent *LLM + Rules*. The program then tells the model what each move leads to. Compare it with *LLM* to see whether the model had trouble reading the board.
 
 To check whether the model can learn from its own notes, choose *Whether an agent learns* and *LLM + Notes*. This takes much longer; for bigger models there is a [Kaggle notebook](KAGGLE.md).
 
@@ -177,7 +179,7 @@ To check whether the model can learn from its own notes, choose *Whether an agen
 | see the best player of a game | **Dashboard**, card of the game |
 | play or watch one game | **Playground** |
 | know whether an agent has learned | **Experiments** → the experiment → *Did the agent improve?* |
-| see what it has learned | the experiment → *Strategy versions*, or **Models & Agents** → *Latest strategies* |
+| see what it has learned | the experiment → *Strategy versions* (*scores* or *notes*), or **Models & Agents** → *Latest strategies* |
 | see how games ended | the experiment → *Results* |
 | understand one move | the experiment → *Games* → *Replay* → click the move |
 | compare players or models | **Experiments** → tick two or more → *Compare* |

@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent } from "react";
 
+import { plays, STRATEGY_KINDS } from "../agents";
 import { getModels, getStrategies } from "../api/client";
 import type { AgentView, GameId, PlayerConfig } from "../api/types";
 import { useLoad } from "../api/useLoad";
@@ -23,7 +24,7 @@ export function AgentPicker({ label, game, agents, value, onChange }: Props) {
         label={label}
         value={value.agent_id}
         options={agents
-          .filter(({ games }) => games === null || games.includes(game))
+          .filter((item) => plays(item, game))
           .map(({ id, name }) => ({ value: id, label: name }))}
         onChange={(agent_id) => onChange({ agent_id, model: null, strategy_id: null })}
         hint={agent?.description}
@@ -39,7 +40,7 @@ export function AgentPicker({ label, game, agents, value, onChange }: Props) {
       {agent?.learns && (
         <StrategyPicker
           game={game}
-          kind={value.agent_id.replace("learning_", "")}
+          kind={STRATEGY_KINDS[value.agent_id]}
           value={value.strategy_id}
           onChange={(strategy_id) => onChange({ ...value, strategy_id })}
         />
@@ -60,7 +61,7 @@ function ActiveModel({ onFound }: { onFound: (model: NonNullable<PlayerConfig["m
 
 interface StrategyProps {
   game: GameId;
-  kind: string;
+  kind: string | undefined;
   value: string | null;
   onChange: (id: string | null) => void;
 }

@@ -17,6 +17,7 @@ import { ID } from "./helpers";
 export const GAMES: GameView[] = [
   { id: "tic_tac_toe", name: "Tic Tac Toe", players: 2, rules: "Three in a line." },
   { id: "snake", name: "Snake", players: 1, rules: "Eat and grow." },
+  { id: "asteroid_run", name: "Asteroid Run", players: 1, rules: "Dodge and shoot." },
 ];
 
 const agent = (id: string, name: string, rest: Partial<AgentView> = {}): AgentView => ({
@@ -33,6 +34,7 @@ export const AGENTS = [
   agent("random", "Random"),
   agent("fixed_rules", "Fixed Rules"),
   agent("llm", "LLM", { needs_llm: true }),
+  agent("llm_rules", "LLM + Rules", { needs_llm: true, games: ["asteroid_run"] }),
   agent("score_table", "Score Table", { learns: true }),
   agent("human", "Human", { playground_only: true }),
 ];

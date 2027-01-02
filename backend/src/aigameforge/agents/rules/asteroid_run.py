@@ -8,6 +8,40 @@ from aigameforge.games.base import Action, Observation
 
 # How good a plan is: rows survived, shots left, closeness to the middle.
 type _Value = tuple[int, int, int]
+_NOUNS = {"asteroid": "an asteroid", "wreck": "a wreck"}
+
+
+def describe_moves(observation: Observation, legal: tuple[Action, ...]) -> tuple[str, ...]:
+    """Say what every move leads to, without judging which one is the best.
+
+    Args:
+        observation: What the player knows about the position.
+        legal: Moves allowed now.
+
+    Returns:
+        One line for every move.
+    """
+    data: Any = observation.data
+    bottom, start = data["ship"]
+    kinds = {(bottom - row, column): "asteroid" for row, column in data["asteroids"]}
+    kinds |= {(bottom - row, column): "wreck" for row, column in data["wrecks"]}
+    lines = []
+    for action in legal:
+        column = start + STEER[action]
+        ahead = next((row for row in range(1, data["size"]) if (row, column) in kinds), None)
+        kind = kinds.get((ahead or 0, column), "")
+        if action == "shoot" and kind == "asteroid":
+            effect = f"destroys the asteroid {ahead} rows ahead"
+        elif ahead == 1:
+            effect = f"column {column}, CRASH into the {kind} at once"
+        elif action == "shoot":
+            effect = "hits nothing useful"
+        elif ahead is None:
+            effect = f"column {column} is free as far as you can see"
+        else:
+            effect = f"column {column}, {ahead - 1} free rows, then {_NOUNS[kind]}"
+        lines.append(f"{action}: {effect}")
+    return tuple(lines)
 
 
 def asteroid_run(observation: Observation, legal: tuple[Action, ...]) -> tuple[Action, str]:

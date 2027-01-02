@@ -6,8 +6,9 @@ from dataclasses import dataclass
 from aigameforge.agents.base import Agent
 from aigameforge.agents.fixed_rules import RULES, FixedRulesAgent
 from aigameforge.agents.learning_agent import LearningAgent, ReflectiveAgent, TrainableAgent
-from aigameforge.agents.llm_agent import LLMAgent
+from aigameforge.agents.llm_agent import Effects, LLMAgent
 from aigameforge.agents.random_agent import RandomAgent
+from aigameforge.agents.rules import asteroid_run
 from aigameforge.core.errors import AppError
 from aigameforge.games.base import GameSpec
 from aigameforge.learning.reflective import ReflectiveStrategy
@@ -50,6 +51,9 @@ class LLMAccess:
     settings: LLMSettings
 
 
+# Rules that describe what every move leads to, for the games that have them.
+EFFECTS: dict[str, Effects] = {"asteroid_run": asteroid_run.describe_moves}
+
 type _Factory = Callable[[GameSpec, LLMAccess | None, Strategy | None], Agent]
 
 
@@ -83,6 +87,26 @@ def _llm_agent(_game: GameSpec, llm: LLMAccess | None, _strategy: Strategy | Non
     """
     access = _model(llm)
     return LLMAgent(access.provider, access.settings)
+
+
+def _rules_llm_agent(game: GameSpec, llm: LLMAccess | None, _strategy: Strategy | None) -> Agent:
+    """Create an agent whose model is told by rules what every move leads to.
+
+    Args:
+        game: Description of the game.
+        llm: The chosen model, for agents that need one.
+        _strategy: Not used by this agent.
+
+    Returns:
+        An agent that does not learn.
+
+    Raises:
+        AppError: When there are no such rules for the game or no model was chosen.
+    """
+    if game.id not in EFFECTS:
+        raise AppError("agent_not_supported", "LLM + Rules does not know this game.", 422)
+    access = _model(llm)
+    return LLMAgent(access.provider, access.settings, effects=EFFECTS[game.id])
 
 
 def _value_agent(game: GameSpec, _llm: LLMAccess | None, strategy: Strategy | None) -> Agent:
@@ -157,6 +181,17 @@ _AGENTS: dict[str, tuple[AgentSpec, _Factory]] = {
                 needs_llm=True,
             ),
             _llm_agent,
+        ),
+        (
+            AgentSpec(
+                "llm_rules",
+                "LLM + Rules",
+                "Asks a language model for every move, and rules written by a programmer tell the "
+                "model what each move leads to.",
+                needs_llm=True,
+                games=frozenset(EFFECTS),
+            ),
+            _rules_llm_agent,
         ),
         (
             AgentSpec(

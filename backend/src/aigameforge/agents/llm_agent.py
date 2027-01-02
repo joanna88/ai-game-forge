@@ -2,6 +2,7 @@
 
 import time
 from collections import deque
+from collections.abc import Callable
 from random import Random
 from typing import Literal
 
@@ -19,6 +20,8 @@ from aigameforge.llm.base import (
 )
 from aigameforge.llm.parsing import clean, visible_part
 from aigameforge.llm.patience import ask_patiently
+
+type Effects = Callable[[Observation, tuple[Action, ...]], tuple[str, ...]]
 
 HISTORY = 5
 # After so many silent decisions in a row the results would describe random moves.
@@ -49,6 +52,7 @@ class LLMAgent(Agent):
         max_retries: int = 2,
         on_failure: Literal["random", "forfeit"] = "random",
         lessons: tuple[str, ...] = (),
+        effects: Effects | None = None,
         patient: bool = True,
     ) -> None:
         """Configure the agent.
@@ -61,11 +65,13 @@ class LLMAgent(Agent):
             on_failure: What to do when every attempt fails: play a random move
                 marked as a fallback, or forfeit the game.
             lessons: Short advice from earlier games, added to every question.
+            effects: Rules that say what every move leads to, added to every question.
             patient: Whether to wait for a server that has disappeared for a moment.
         """
         self._patient = patient
         self._silent = 0  # decisions in a row without any answer, also from earlier games
         self._lessons = lessons
+        self._effects = effects
         self._provider = provider
         self._settings = settings
         self._attempts = max_retries + 1
@@ -199,6 +205,9 @@ class LLMAgent(Agent):
         """
         self._requests += 1
         parts = [observation.text]
+        if self._effects:
+            effects = "\n".join(f"- {line}" for line in self._effects(observation, legal))
+            parts.append(f"What each action leads to:\n{effects}")
         if self._lessons:
             advice = "\n".join(f"- {lesson}" for lesson in self._lessons)
             parts.append(f"Notes from earlier games. They may be wrong; the rules win:\n{advice}")

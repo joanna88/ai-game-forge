@@ -3,6 +3,7 @@
 import pytest
 
 from aigameforge.agents.fixed_rules import FixedRulesAgent
+from aigameforge.agents.rules.asteroid_run import describe_moves
 from aigameforge.games.asteroid_run import MAX_SHOTS, SIZE, AsteroidRun
 from aigameforge.games.base import Difficulty, GameConfig, IllegalActionError
 
@@ -125,3 +126,21 @@ def test_rules_shoot_only_when_they_must(game: AsteroidRun) -> None:
     assert pick() == ("shoot", "Clearing the way.")
     game._wrecks = {(1, column) for column in range(SIZE)}
     assert pick()[1] == "No safe move."
+
+
+def test_effects_of_moves_are_described(game: AsteroidRun) -> None:
+    def effects() -> list[str]:
+        lines = describe_moves(game.observe(0), game.legal_actions())
+        return [line.split(": ", 1)[1] for line in lines]
+
+    game._asteroids, game._wrecks = {(4, 4)}, {(1, 3)}
+    assert effects() == [
+        "column 3, CRASH into the wreck at once",
+        "column 4, 3 free rows, then an asteroid",
+        "column 5 is free as far as you can see",
+        "destroys the asteroid 4 rows ahead",
+    ]
+    game._asteroids, game._wrecks = {(3, 4)}, {(2, 4)}
+    assert effects()[3] == "hits nothing useful"
+    game._wrecks = {(1, 4)}
+    assert effects()[3] == "column 4, CRASH into the wreck at once"

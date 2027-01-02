@@ -499,4 +499,4 @@ ai-game-forge/
 | Agent | An `Agent` class and a registry entry |
 | Provider | An `LLMProvider` class and an entry in `composition.py` |
 
-Random, LLM, LLM + Notes and Score Table play a new game without code changes. Fixed Rules needs rules for the specific game; without them it is not available there.
+Random, LLM, LLM + Notes and Score Table play a new game without code changes. Fixed Rules needs rules for the specific game; without them it is not available there. The same applies to LLM + Rules, which needs a function describing what every move leads to (`EFFECTS` in `agents/registry.py`).

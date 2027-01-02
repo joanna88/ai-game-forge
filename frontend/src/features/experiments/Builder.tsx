@@ -1,6 +1,7 @@
 import { type FormEvent, useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 
+import { playerFor } from "../../agents";
 import {
   createExperiment,
   estimateExperiment,
@@ -112,7 +113,7 @@ function Form({ games, agents, initial }: FormProps) {
               value={draft.game_id}
               options={games.map(({ id, name }) => ({ value: id, label: name }))}
               onChange={(game_id) =>
-                change({ game_id, player: { ...draft.player, strategy_id: null } })
+                change({ game_id, player: playerFor(game_id, draft.player, agents) })
               }
             />
             <Select

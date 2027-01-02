@@ -1,5 +1,6 @@
 import { type FormEvent, useState } from "react";
 
+import { playerFor } from "../../agents";
 import type {
   AgentView,
   Difficulty,
@@ -62,8 +63,7 @@ export function MatchSetup({ games, agents, disabled, onStart }: Props) {
           options={games.map(({ id, name }) => ({ value: id, label: name }))}
           onChange={(next) => {
             setGameId(next);
-            // Strategies belong to one game.
-            setPlayers(players.map((player) => ({ ...player, strategy_id: null })));
+            setPlayers(players.map((player) => playerFor(next, player, agents)));
           }}
         />
         <details>

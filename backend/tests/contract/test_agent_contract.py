@@ -1,7 +1,5 @@
 """Requirements shared by every registered agent in every game."""
 
-import itertools
-
 import pytest
 
 from aigameforge.agents.base import Agent
@@ -16,6 +14,7 @@ from tests.fakes import FirstLegalProvider
 
 AGENTS = [spec.id for spec in list_agents()]
 GAMES = [spec.id for spec in list_games()]
+PAIRS = [(spec.id, game) for spec in list_agents() for game in (spec.games or GAMES)]
 LEVELS: tuple[Difficulty, ...] = ("easy", "hard")
 
 
@@ -44,12 +43,11 @@ def play(
 
 
 def test_registered_agents() -> None:
-    assert AGENTS == ["random", "fixed_rules", "llm", "score_table", "llm_notes"]
+    assert AGENTS == ["random", "fixed_rules", "llm", "llm_rules", "score_table", "llm_notes"]
 
 
-@pytest.mark.parametrize(
-    ("agent_id", "game_id", "level"), list(itertools.product(AGENTS, GAMES, LEVELS))
-)
+@pytest.mark.parametrize(("agent_id", "game_id"), PAIRS)
+@pytest.mark.parametrize("level", LEVELS)
 def test_every_agent_finishes_every_game_legally(
     agent_id: str, game_id: str, level: Difficulty
 ) -> None:
@@ -61,7 +59,7 @@ def test_every_agent_finishes_every_game_legally(
         assert sum(stats.moves for stats in episode.players) == len(events)
 
 
-@pytest.mark.parametrize(("agent_id", "game_id"), list(itertools.product(AGENTS, GAMES)))
+@pytest.mark.parametrize(("agent_id", "game_id"), PAIRS)
 def test_same_seed_gives_same_game(agent_id: str, game_id: str) -> None:
     first, _ = play(agent_id, game_id, "easy", 7)
     second, _ = play(agent_id, game_id, "easy", 7)
@@ -74,6 +72,8 @@ def test_creation_errors() -> None:
         create_agent("oracle", game)
     with pytest.raises(AppError, match="needs a model"):
         create_agent("llm", game)
+    with pytest.raises(AppError, match="does not know this game"):
+        make("llm_rules", "snake")
 
 
 def average(agent_id: str, game_id: str, level: Difficulty, games: int = 60) -> float:

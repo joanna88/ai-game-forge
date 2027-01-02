@@ -107,6 +107,31 @@ test("an LLM agent needs a model before it can start", async () => {
   expect(start.disabled).toBe(false);
 });
 
+test("an agent that does not know the next game is replaced", async () => {
+  fakeBackend({ ...base, "GET /api/experiments": [] });
+  renderAt("/playground");
+  fireEvent.change(await screen.findByLabelText("Game"), { target: { value: "asteroid_run" } });
+  fireEvent.change(screen.getByLabelText(/^Player/), { target: { value: "llm_rules" } });
+  fireEvent.change(screen.getByLabelText("Game"), { target: { value: "snake" } });
+  const player = screen.getByLabelText(/^Player/) as HTMLSelectElement;
+  expect(player.value).toBe("fixed_rules");
+  expect([...player.options].map(({ value }) => value)).not.toContain("llm_rules");
+});
+
+test("a learning agent offers its stored strategies", async () => {
+  const strategy = {
+    id: "abcdef12-0000", experiment_id: ID, parent_id: null, game_id: "tic_tac_toe", kind: "value",
+    version: 3, status: "accepted", summary: "", created_at: EXPERIMENT.created_at, games: 1,
+  };
+  const other = { ...strategy, id: "other", kind: "reflective" };
+  fakeBackend({ ...base, "GET /api/experiments": [], "GET /api/strategies": [strategy, other] });
+  renderAt("/playground");
+  fireEvent.change(await screen.findByLabelText(/^Player 1/), { target: { value: "score_table" } });
+  expect(await screen.findByRole("option", { name: /^Version 3/ })).toBeTruthy();
+  const choice = screen.getByLabelText("Strategy") as HTMLSelectElement;
+  expect(choice.options).toHaveLength(2);
+});
+
 test("the builder shows an estimate and creates the experiment", async () => {
   const estimate = { games: 1000, seconds: 2, cost_usd: null, basis: "Trial.", warnings: ["Careful."] };
   const calls = fakeBackend({

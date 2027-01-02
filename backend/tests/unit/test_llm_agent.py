@@ -97,6 +97,19 @@ def test_request_contains_rules_state_and_settings() -> None:
     assert 0 < request.timeout_seconds <= 30
 
 
+def test_effects_of_moves_follow_the_position() -> None:
+    provider = ScriptedProvider(GOOD)
+    agent = LLMAgent(
+        provider,
+        LLMSettings(model="fake"),
+        effects=lambda _observation, legal: tuple(f"{action}: safe" for action in legal),
+    )
+    agent.start_episode(EpisodeContext(create_game("snake").spec, 0, 1))
+    agent.decide(OBSERVATION, LEGAL)
+    expected = "BOARD\n\nWhat each action leads to:\n- up: safe\n- down: safe\n- 4: safe\n\n"
+    assert provider.requests[0].prompt.startswith(expected)
+
+
 def test_retry_explains_the_error_and_sums_tokens() -> None:
     provider = ScriptedProvider(
         LLMResponse("no idea", 10, 3), LLMResponse('{"action": "left"}', 20, None), GOOD

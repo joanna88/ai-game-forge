@@ -10,6 +10,9 @@ export const STRATEGY_STATUS = {
   rejected: "Rejected",
 };
 
+/** What a strategy of the given kind consists of. */
+const CONTENTS: Record<string, string> = { value: "scores", reflective: "notes" };
+
 interface Props {
   strategies: StrategyView[];
   /** Show the game and a link to the experiment, for lists from many experiments. */
@@ -37,7 +40,7 @@ export function StrategyTable({ strategies, mixed = false }: Props) {
             <tr key={item.id}>
               <td className="whitespace-nowrap">
                 <Link className="link" to={`/strategies/${item.id}`}>
-                  {item.version} ({item.kind})
+                  {item.version} ({CONTENTS[item.kind] ?? item.kind})
                 </Link>
               </td>
               {mixed && <td className="whitespace-nowrap">{GAME_NAMES[item.game_id]}</td>}
